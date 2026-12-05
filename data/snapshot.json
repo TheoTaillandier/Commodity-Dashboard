@@ -64,7 +64,7 @@
       "url": "https://ir.eia.gov/ngs/schedule.html"
     }
   ],
-  "generated_at": "2026-12-05T13:20:44+00:00",
+  "generated_at": "2026-12-05T21:54:06+00:00",
   "history": {
     "gas_eu": [
       {
@@ -5781,7 +5781,7 @@
       },
       {
         "date": "2026-11-29",
-        "value": 64.9
+        "value": 65.06
       },
       {
         "date": "2026-11-30",
@@ -5789,18 +5789,954 @@
       },
       {
         "date": "2026-12-01",
-        "value": 63.93
+        "value": 63.78
       },
       {
         "date": "2026-12-02",
-        "value": 63.31
+        "value": 63.15
       },
       {
         "date": "2026-12-03",
-        "value": 62.54
+        "value": 62.38
+      },
+      {
+        "date": "2026-12-04",
+        "value": 61.74
       }
     ],
     "gas_fr": [
+      {
+        "date": "2023-01-01",
+        "value": 84.3
+      },
+      {
+        "date": "2023-01-02",
+        "value": 84.28
+      },
+      {
+        "date": "2023-01-03",
+        "value": 83.91
+      },
+      {
+        "date": "2023-01-04",
+        "value": 83.68
+      },
+      {
+        "date": "2023-01-05",
+        "value": 83.33
+      },
+      {
+        "date": "2023-01-06",
+        "value": 83.04
+      },
+      {
+        "date": "2023-01-07",
+        "value": 82.77
+      },
+      {
+        "date": "2023-01-08",
+        "value": 82.41
+      },
+      {
+        "date": "2023-01-09",
+        "value": 81.95
+      },
+      {
+        "date": "2023-01-10",
+        "value": 81.42
+      },
+      {
+        "date": "2023-01-11",
+        "value": 80.96
+      },
+      {
+        "date": "2023-01-12",
+        "value": 80.54
+      },
+      {
+        "date": "2023-01-13",
+        "value": 80.09
+      },
+      {
+        "date": "2023-01-14",
+        "value": 79.73
+      },
+      {
+        "date": "2023-01-15",
+        "value": 79.26
+      },
+      {
+        "date": "2023-01-16",
+        "value": 78.51
+      },
+      {
+        "date": "2023-01-17",
+        "value": 77.64
+      },
+      {
+        "date": "2023-01-18",
+        "value": 76.65
+      },
+      {
+        "date": "2023-01-19",
+        "value": 75.65
+      },
+      {
+        "date": "2023-01-20",
+        "value": 74.55
+      },
+      {
+        "date": "2023-01-21",
+        "value": 73.63
+      },
+      {
+        "date": "2023-01-22",
+        "value": 72.66
+      },
+      {
+        "date": "2023-01-23",
+        "value": 71.65
+      },
+      {
+        "date": "2023-01-24",
+        "value": 70.73
+      },
+      {
+        "date": "2023-01-25",
+        "value": 69.79
+      },
+      {
+        "date": "2023-01-26",
+        "value": 68.79
+      },
+      {
+        "date": "2023-01-27",
+        "value": 67.77
+      },
+      {
+        "date": "2023-01-28",
+        "value": 66.85
+      },
+      {
+        "date": "2023-01-29",
+        "value": 65.98
+      },
+      {
+        "date": "2023-01-30",
+        "value": 65.01
+      },
+      {
+        "date": "2023-01-31",
+        "value": 64.34
+      },
+      {
+        "date": "2023-02-01",
+        "value": 63.57
+      },
+      {
+        "date": "2023-02-02",
+        "value": 62.67
+      },
+      {
+        "date": "2023-02-03",
+        "value": 61.83
+      },
+      {
+        "date": "2023-02-04",
+        "value": 61.17
+      },
+      {
+        "date": "2023-02-05",
+        "value": 60.54
+      },
+      {
+        "date": "2023-02-06",
+        "value": 59.44
+      },
+      {
+        "date": "2023-02-07",
+        "value": 58.49
+      },
+      {
+        "date": "2023-02-08",
+        "value": 57.43
+      },
+      {
+        "date": "2023-02-09",
+        "value": 56.29
+      },
+      {
+        "date": "2023-02-10",
+        "value": 55.17
+      },
+      {
+        "date": "2023-02-11",
+        "value": 54.29
+      },
+      {
+        "date": "2023-02-12",
+        "value": 53.47
+      },
+      {
+        "date": "2023-02-13",
+        "value": 52.49
+      },
+      {
+        "date": "2023-02-14",
+        "value": 51.48
+      },
+      {
+        "date": "2023-02-15",
+        "value": 50.46
+      },
+      {
+        "date": "2023-02-16",
+        "value": 49.81
+      },
+      {
+        "date": "2023-02-17",
+        "value": 49.21
+      },
+      {
+        "date": "2023-02-18",
+        "value": 48.77
+      },
+      {
+        "date": "2023-02-19",
+        "value": 48.33
+      },
+      {
+        "date": "2023-02-20",
+        "value": 47.59
+      },
+      {
+        "date": "2023-02-21",
+        "value": 46.8
+      },
+      {
+        "date": "2023-02-22",
+        "value": 46.11
+      },
+      {
+        "date": "2023-02-23",
+        "value": 45.28
+      },
+      {
+        "date": "2023-02-24",
+        "value": 44.47
+      },
+      {
+        "date": "2023-02-25",
+        "value": 43.94
+      },
+      {
+        "date": "2023-02-26",
+        "value": 43.31
+      },
+      {
+        "date": "2023-02-27",
+        "value": 42.37
+      },
+      {
+        "date": "2023-02-28",
+        "value": 41.56
+      },
+      {
+        "date": "2023-03-01",
+        "value": 40.68
+      },
+      {
+        "date": "2023-03-02",
+        "value": 39.85
+      },
+      {
+        "date": "2023-03-03",
+        "value": 38.94
+      },
+      {
+        "date": "2023-03-04",
+        "value": 38.27
+      },
+      {
+        "date": "2023-03-05",
+        "value": 37.58
+      },
+      {
+        "date": "2023-03-06",
+        "value": 36.5
+      },
+      {
+        "date": "2023-03-07",
+        "value": 35.52
+      },
+      {
+        "date": "2023-03-08",
+        "value": 34.73
+      },
+      {
+        "date": "2023-03-09",
+        "value": 33.99
+      },
+      {
+        "date": "2023-03-10",
+        "value": 33.23
+      },
+      {
+        "date": "2023-03-11",
+        "value": 32.52
+      },
+      {
+        "date": "2023-03-12",
+        "value": 32.05
+      },
+      {
+        "date": "2023-03-13",
+        "value": 31.64
+      },
+      {
+        "date": "2023-03-14",
+        "value": 30.97
+      },
+      {
+        "date": "2023-03-15",
+        "value": 30.12
+      },
+      {
+        "date": "2023-03-16",
+        "value": 29.57
+      },
+      {
+        "date": "2023-03-17",
+        "value": 29.27
+      },
+      {
+        "date": "2023-03-18",
+        "value": 29.19
+      },
+      {
+        "date": "2023-03-19",
+        "value": 29.03
+      },
+      {
+        "date": "2023-03-20",
+        "value": 28.63
+      },
+      {
+        "date": "2023-03-21",
+        "value": 28.46
+      },
+      {
+        "date": "2023-03-22",
+        "value": 28.37
+      },
+      {
+        "date": "2023-03-23",
+        "value": 28.24
+      },
+      {
+        "date": "2023-03-24",
+        "value": 28.43
+      },
+      {
+        "date": "2023-03-25",
+        "value": 28.59
+      },
+      {
+        "date": "2023-03-26",
+        "value": 28.62
+      },
+      {
+        "date": "2023-03-27",
+        "value": 28.25
+      },
+      {
+        "date": "2023-03-28",
+        "value": 27.62
+      },
+      {
+        "date": "2023-03-29",
+        "value": 27.47
+      },
+      {
+        "date": "2023-03-30",
+        "value": 27.56
+      },
+      {
+        "date": "2023-03-31",
+        "value": 27.66
+      },
+      {
+        "date": "2023-04-01",
+        "value": 28.33
+      },
+      {
+        "date": "2023-04-02",
+        "value": 28.51
+      },
+      {
+        "date": "2023-04-03",
+        "value": 28.37
+      },
+      {
+        "date": "2023-04-04",
+        "value": 28.16
+      },
+      {
+        "date": "2023-04-05",
+        "value": 28.01
+      },
+      {
+        "date": "2023-04-06",
+        "value": 27.81
+      },
+      {
+        "date": "2023-04-07",
+        "value": 27.87
+      },
+      {
+        "date": "2023-04-08",
+        "value": 28.02
+      },
+      {
+        "date": "2023-04-09",
+        "value": 28.33
+      },
+      {
+        "date": "2023-04-10",
+        "value": 28.67
+      },
+      {
+        "date": "2023-04-11",
+        "value": 28.83
+      },
+      {
+        "date": "2023-04-12",
+        "value": 28.92
+      },
+      {
+        "date": "2023-04-13",
+        "value": 28.79
+      },
+      {
+        "date": "2023-04-14",
+        "value": 28.92
+      },
+      {
+        "date": "2023-04-15",
+        "value": 29.31
+      },
+      {
+        "date": "2023-04-16",
+        "value": 29.67
+      },
+      {
+        "date": "2023-04-17",
+        "value": 29.95
+      },
+      {
+        "date": "2023-04-18",
+        "value": 30.34
+      },
+      {
+        "date": "2023-04-19",
+        "value": 30.96
+      },
+      {
+        "date": "2023-04-20",
+        "value": 31.54
+      },
+      {
+        "date": "2023-04-21",
+        "value": 32.13
+      },
+      {
+        "date": "2023-04-22",
+        "value": 32.75
+      },
+      {
+        "date": "2023-04-23",
+        "value": 33.42
+      },
+      {
+        "date": "2023-04-24",
+        "value": 34.01
+      },
+      {
+        "date": "2023-04-25",
+        "value": 34.55
+      },
+      {
+        "date": "2023-04-26",
+        "value": 34.87
+      },
+      {
+        "date": "2023-04-27",
+        "value": 35.43
+      },
+      {
+        "date": "2023-04-28",
+        "value": 36.0
+      },
+      {
+        "date": "2023-04-29",
+        "value": 36.64
+      },
+      {
+        "date": "2023-04-30",
+        "value": 37.41
+      },
+      {
+        "date": "2023-05-01",
+        "value": 38.11
+      },
+      {
+        "date": "2023-05-02",
+        "value": 38.64
+      },
+      {
+        "date": "2023-05-03",
+        "value": 39.23
+      },
+      {
+        "date": "2023-05-04",
+        "value": 39.94
+      },
+      {
+        "date": "2023-05-05",
+        "value": 40.44
+      },
+      {
+        "date": "2023-05-06",
+        "value": 41.02
+      },
+      {
+        "date": "2023-05-07",
+        "value": 41.76
+      },
+      {
+        "date": "2023-05-08",
+        "value": 42.44
+      },
+      {
+        "date": "2023-05-09",
+        "value": 43.06
+      },
+      {
+        "date": "2023-05-10",
+        "value": 43.63
+      },
+      {
+        "date": "2023-05-11",
+        "value": 44.23
+      },
+      {
+        "date": "2023-05-12",
+        "value": 44.82
+      },
+      {
+        "date": "2023-05-13",
+        "value": 45.49
+      },
+      {
+        "date": "2023-05-14",
+        "value": 46.16
+      },
+      {
+        "date": "2023-05-15",
+        "value": 46.04
+      },
+      {
+        "date": "2023-05-16",
+        "value": 47.01
+      },
+      {
+        "date": "2023-05-17",
+        "value": 47.54
+      },
+      {
+        "date": "2023-05-18",
+        "value": 48.06
+      },
+      {
+        "date": "2023-05-19",
+        "value": 48.52
+      },
+      {
+        "date": "2023-05-20",
+        "value": 49.04
+      },
+      {
+        "date": "2023-05-21",
+        "value": 49.55
+      },
+      {
+        "date": "2023-05-22",
+        "value": 49.74
+      },
+      {
+        "date": "2023-05-23",
+        "value": 49.97
+      },
+      {
+        "date": "2023-05-24",
+        "value": 50.12
+      },
+      {
+        "date": "2023-05-25",
+        "value": 50.45
+      },
+      {
+        "date": "2023-05-26",
+        "value": 50.79
+      },
+      {
+        "date": "2023-05-27",
+        "value": 51.23
+      },
+      {
+        "date": "2023-05-28",
+        "value": 51.61
+      },
+      {
+        "date": "2023-05-29",
+        "value": 51.92
+      },
+      {
+        "date": "2023-05-30",
+        "value": 52.06
+      },
+      {
+        "date": "2023-05-31",
+        "value": 52.24
+      },
+      {
+        "date": "2023-06-01",
+        "value": 52.4
+      },
+      {
+        "date": "2023-06-02",
+        "value": 52.73
+      },
+      {
+        "date": "2023-06-03",
+        "value": 53.18
+      },
+      {
+        "date": "2023-06-04",
+        "value": 53.67
+      },
+      {
+        "date": "2023-06-05",
+        "value": 53.91
+      },
+      {
+        "date": "2023-06-06",
+        "value": 54.12
+      },
+      {
+        "date": "2023-06-07",
+        "value": 54.28
+      },
+      {
+        "date": "2023-06-08",
+        "value": 54.57
+      },
+      {
+        "date": "2023-06-09",
+        "value": 55.01
+      },
+      {
+        "date": "2023-06-10",
+        "value": 55.53
+      },
+      {
+        "date": "2023-06-11",
+        "value": 56.14
+      },
+      {
+        "date": "2023-06-12",
+        "value": 56.59
+      },
+      {
+        "date": "2023-06-13",
+        "value": 56.99
+      },
+      {
+        "date": "2023-06-14",
+        "value": 57.44
+      },
+      {
+        "date": "2023-06-15",
+        "value": 57.77
+      },
+      {
+        "date": "2023-06-16",
+        "value": 58.17
+      },
+      {
+        "date": "2023-06-17",
+        "value": 58.65
+      },
+      {
+        "date": "2023-06-18",
+        "value": 59.16
+      },
+      {
+        "date": "2023-06-19",
+        "value": 59.53
+      },
+      {
+        "date": "2023-06-20",
+        "value": 59.7
+      },
+      {
+        "date": "2023-06-21",
+        "value": 59.87
+      },
+      {
+        "date": "2023-06-22",
+        "value": 59.84
+      },
+      {
+        "date": "2023-06-23",
+        "value": 60.02
+      },
+      {
+        "date": "2023-06-24",
+        "value": 60.46
+      },
+      {
+        "date": "2023-06-25",
+        "value": 60.91
+      },
+      {
+        "date": "2023-06-26",
+        "value": 61.13
+      },
+      {
+        "date": "2023-06-27",
+        "value": 61.31
+      },
+      {
+        "date": "2023-06-28",
+        "value": 61.46
+      },
+      {
+        "date": "2023-06-29",
+        "value": 61.6
+      },
+      {
+        "date": "2023-06-30",
+        "value": 61.86
+      },
+      {
+        "date": "2023-07-01",
+        "value": 61.45
+      },
+      {
+        "date": "2023-07-02",
+        "value": 61.97
+      },
+      {
+        "date": "2023-07-03",
+        "value": 62.26
+      },
+      {
+        "date": "2023-07-04",
+        "value": 62.58
+      },
+      {
+        "date": "2023-07-05",
+        "value": 63.07
+      },
+      {
+        "date": "2023-07-06",
+        "value": 63.53
+      },
+      {
+        "date": "2023-07-07",
+        "value": 64.07
+      },
+      {
+        "date": "2023-07-08",
+        "value": 64.7
+      },
+      {
+        "date": "2023-07-09",
+        "value": 65.33
+      },
+      {
+        "date": "2023-07-10",
+        "value": 65.76
+      },
+      {
+        "date": "2023-07-11",
+        "value": 66.19
+      },
+      {
+        "date": "2023-07-12",
+        "value": 66.67
+      },
+      {
+        "date": "2023-07-13",
+        "value": 67.07
+      },
+      {
+        "date": "2023-07-14",
+        "value": 67.65
+      },
+      {
+        "date": "2023-07-15",
+        "value": 68.39
+      },
+      {
+        "date": "2023-07-16",
+        "value": 69.04
+      },
+      {
+        "date": "2023-07-17",
+        "value": 69.53
+      },
+      {
+        "date": "2023-07-18",
+        "value": 69.9
+      },
+      {
+        "date": "2023-07-19",
+        "value": 70.21
+      },
+      {
+        "date": "2023-07-20",
+        "value": 70.58
+      },
+      {
+        "date": "2023-07-21",
+        "value": 71.09
+      },
+      {
+        "date": "2023-07-22",
+        "value": 71.64
+      },
+      {
+        "date": "2023-07-23",
+        "value": 72.25
+      },
+      {
+        "date": "2023-07-24",
+        "value": 72.68
+      },
+      {
+        "date": "2023-07-25",
+        "value": 73.15
+      },
+      {
+        "date": "2023-07-26",
+        "value": 73.6
+      },
+      {
+        "date": "2023-07-27",
+        "value": 74.07
+      },
+      {
+        "date": "2023-07-28",
+        "value": 74.55
+      },
+      {
+        "date": "2023-07-29",
+        "value": 75.17
+      },
+      {
+        "date": "2023-07-30",
+        "value": 75.81
+      },
+      {
+        "date": "2023-07-31",
+        "value": 76.34
+      },
+      {
+        "date": "2023-08-01",
+        "value": 75.53
+      },
+      {
+        "date": "2023-08-02",
+        "value": 76.04
+      },
+      {
+        "date": "2023-08-03",
+        "value": 76.59
+      },
+      {
+        "date": "2023-08-04",
+        "value": 76.93
+      },
+      {
+        "date": "2023-08-05",
+        "value": 77.53
+      },
+      {
+        "date": "2023-08-06",
+        "value": 78.11
+      },
+      {
+        "date": "2023-08-07",
+        "value": 78.71
+      },
+      {
+        "date": "2023-08-08",
+        "value": 79.28
+      },
+      {
+        "date": "2023-08-09",
+        "value": 79.83
+      },
+      {
+        "date": "2023-08-10",
+        "value": 80.29
+      },
+      {
+        "date": "2023-08-11",
+        "value": 80.88
+      },
+      {
+        "date": "2023-08-12",
+        "value": 81.56
+      },
+      {
+        "date": "2023-08-13",
+        "value": 82.24
+      },
+      {
+        "date": "2023-08-14",
+        "value": 82.89
+      },
+      {
+        "date": "2023-08-15",
+        "value": 83.51
+      },
+      {
+        "date": "2023-08-16",
+        "value": 84.06
+      },
+      {
+        "date": "2023-08-17",
+        "value": 84.65
+      },
+      {
+        "date": "2023-08-18",
+        "value": 85.23
+      },
+      {
+        "date": "2023-08-19",
+        "value": 85.81
+      },
+      {
+        "date": "2023-08-20",
+        "value": 86.37
+      },
+      {
+        "date": "2023-08-21",
+        "value": 86.8
+      },
       {
         "date": "2023-08-22",
         "value": 87.03
@@ -10600,13 +11536,13 @@
       {
         "date": "2026-12-03",
         "value": 62.41
+      },
+      {
+        "date": "2026-12-04",
+        "value": 61.44
       }
     ],
     "lng_eu_sendout": [
-      {
-        "date": "2026-11-20",
-        "value": 4112.8
-      },
       {
         "date": "2026-11-21",
         "value": 3879.2
@@ -10657,14 +11593,14 @@
       },
       {
         "date": "2026-12-03",
-        "value": 4251.6
+        "value": 4298.5
+      },
+      {
+        "date": "2026-12-04",
+        "value": 4559.1
       }
     ],
     "lng_fr_sendout": [
-      {
-        "date": "2026-11-20",
-        "value": 841.8
-      },
       {
         "date": "2026-11-21",
         "value": 851.1
@@ -10716,6 +11652,10 @@
       {
         "date": "2026-12-03",
         "value": 427.3
+      },
+      {
+        "date": "2026-12-04",
+        "value": 359.5
       }
     ],
     "oil_crude": [
@@ -19412,584 +20352,6 @@
     },
     "power_fr": [
       {
-        "at": "2026-12-04T13:15:00+00:00",
-        "bioenergies": 994,
-        "charbon": 0,
-        "ech_physiques": -8955,
-        "eolien": 677,
-        "fioul": 731,
-        "gaz": 7603,
-        "hydraulique": 9835,
-        "load": 65307,
-        "nucleaire": 46457,
-        "pompage": -3,
-        "prevision_j": 64450,
-        "prevision_j1": 65100,
-        "solaire": 8010,
-        "taux_co2": 58
-      },
-      {
-        "at": "2026-12-04T13:30:00+00:00",
-        "bioenergies": 994,
-        "charbon": 0,
-        "ech_physiques": -8873,
-        "eolien": 669,
-        "fioul": 774,
-        "gaz": 7474,
-        "hydraulique": 9799,
-        "load": 64981,
-        "nucleaire": 46453,
-        "pompage": 0,
-        "prevision_j": 65000,
-        "prevision_j1": 65600,
-        "solaire": 7665,
-        "taux_co2": 58
-      },
-      {
-        "at": "2026-12-04T13:45:00+00:00",
-        "bioenergies": 1002,
-        "charbon": 0,
-        "ech_physiques": -9101,
-        "eolien": 667,
-        "fioul": 775,
-        "gaz": 7567,
-        "hydraulique": 10507,
-        "load": 64799,
-        "nucleaire": 46447,
-        "pompage": -1,
-        "prevision_j": 64700,
-        "prevision_j1": 65250,
-        "solaire": 6963,
-        "taux_co2": 59
-      },
-      {
-        "at": "2026-12-04T14:00:00+00:00",
-        "bioenergies": 1006,
-        "charbon": 0,
-        "ech_physiques": -9068,
-        "eolien": 700,
-        "fioul": 770,
-        "gaz": 7178,
-        "hydraulique": 11079,
-        "load": 64469,
-        "nucleaire": 46458,
-        "pompage": 0,
-        "prevision_j": 64400,
-        "prevision_j1": 64900,
-        "solaire": 6352,
-        "taux_co2": 57
-      },
-      {
-        "at": "2026-12-04T14:15:00+00:00",
-        "bioenergies": 1005,
-        "charbon": 0,
-        "ech_physiques": -8570,
-        "eolien": 721,
-        "fioul": 659,
-        "gaz": 7511,
-        "hydraulique": 11869,
-        "load": 65152,
-        "nucleaire": 46459,
-        "pompage": -13,
-        "prevision_j": 64200,
-        "prevision_j1": 64600,
-        "solaire": 5592,
-        "taux_co2": 57
-      },
-      {
-        "at": "2026-12-04T14:30:00+00:00",
-        "bioenergies": 1000,
-        "charbon": 0,
-        "ech_physiques": -8793,
-        "eolien": 707,
-        "fioul": 665,
-        "gaz": 7561,
-        "hydraulique": 11793,
-        "load": 64087,
-        "nucleaire": 46504,
-        "pompage": -12,
-        "prevision_j": 64000,
-        "prevision_j1": 64300,
-        "solaire": 4663,
-        "taux_co2": 58
-      },
-      {
-        "at": "2026-12-04T14:45:00+00:00",
-        "bioenergies": 997,
-        "charbon": 0,
-        "ech_physiques": -9181,
-        "eolien": 712,
-        "fioul": 665,
-        "gaz": 7368,
-        "hydraulique": 12244,
-        "load": 63013,
-        "nucleaire": 46492,
-        "pompage": -13,
-        "prevision_j": 63550,
-        "prevision_j1": 63800,
-        "solaire": 3737,
-        "taux_co2": 58
-      },
-      {
-        "at": "2026-12-04T15:00:00+00:00",
-        "bioenergies": 1000,
-        "charbon": 0,
-        "ech_physiques": -8792,
-        "eolien": 732,
-        "fioul": 626,
-        "gaz": 7560,
-        "hydraulique": 12526,
-        "load": 63015,
-        "nucleaire": 46415,
-        "pompage": -15,
-        "prevision_j": 63100,
-        "prevision_j1": 63300,
-        "solaire": 2958,
-        "taux_co2": 59
-      },
-      {
-        "at": "2026-12-04T15:15:00+00:00",
-        "bioenergies": 998,
-        "charbon": 0,
-        "ech_physiques": -8631,
-        "eolien": 750,
-        "fioul": 712,
-        "gaz": 7409,
-        "hydraulique": 13271,
-        "load": 62871,
-        "nucleaire": 46331,
-        "pompage": -28,
-        "prevision_j": 62800,
-        "prevision_j1": 62950,
-        "solaire": 2203,
-        "taux_co2": 59
-      },
-      {
-        "at": "2026-12-04T15:30:00+00:00",
-        "bioenergies": 1008,
-        "charbon": 0,
-        "ech_physiques": -8676,
-        "eolien": 761,
-        "fioul": 817,
-        "gaz": 7379,
-        "hydraulique": 13495,
-        "load": 62830,
-        "nucleaire": 46345,
-        "pompage": -28,
-        "prevision_j": 62500,
-        "prevision_j1": 62600,
-        "solaire": 1697,
-        "taux_co2": 60
-      },
-      {
-        "at": "2026-12-04T15:45:00+00:00",
-        "bioenergies": 1001,
-        "charbon": 0,
-        "ech_physiques": -8758,
-        "eolien": 773,
-        "fioul": 894,
-        "gaz": 7603,
-        "hydraulique": 14263,
-        "load": 63248,
-        "nucleaire": 46358,
-        "pompage": -29,
-        "prevision_j": 63150,
-        "prevision_j1": 63250,
-        "solaire": 1109,
-        "taux_co2": 62
-      },
-      {
-        "at": "2026-12-04T16:00:00+00:00",
-        "bioenergies": 998,
-        "charbon": 0,
-        "ech_physiques": -8621,
-        "eolien": 839,
-        "fioul": 937,
-        "gaz": 7826,
-        "hydraulique": 14318,
-        "load": 63314,
-        "nucleaire": 46388,
-        "pompage": -31,
-        "prevision_j": 63800,
-        "prevision_j1": 63900,
-        "solaire": 624,
-        "taux_co2": 64
-      },
-      {
-        "at": "2026-12-04T16:15:00+00:00",
-        "bioenergies": 1011,
-        "charbon": 0,
-        "ech_physiques": -8487,
-        "eolien": 902,
-        "fioul": 956,
-        "gaz": 8029,
-        "hydraulique": 14508,
-        "load": 63739,
-        "nucleaire": 46380,
-        "pompage": -32,
-        "prevision_j": 64700,
-        "prevision_j1": 64800,
-        "solaire": 418,
-        "taux_co2": 65
-      },
-      {
-        "at": "2026-12-04T16:30:00+00:00",
-        "bioenergies": 1002,
-        "charbon": 0,
-        "ech_physiques": -8582,
-        "eolien": 1037,
-        "fioul": 1011,
-        "gaz": 8054,
-        "hydraulique": 15142,
-        "load": 64317,
-        "nucleaire": 46383,
-        "pompage": -15,
-        "prevision_j": 65600,
-        "prevision_j1": 65700,
-        "solaire": 242,
-        "taux_co2": 65
-      },
-      {
-        "at": "2026-12-04T16:45:00+00:00",
-        "bioenergies": 997,
-        "charbon": 0,
-        "ech_physiques": -7682,
-        "eolien": 1118,
-        "fioul": 1012,
-        "gaz": 8050,
-        "hydraulique": 15213,
-        "load": 65228,
-        "nucleaire": 46371,
-        "pompage": 0,
-        "prevision_j": 66400,
-        "prevision_j1": 66550,
-        "solaire": 0,
-        "taux_co2": 65
-      },
-      {
-        "at": "2026-12-04T17:00:00+00:00",
-        "bioenergies": 1005,
-        "charbon": 0,
-        "ech_physiques": -6688,
-        "eolien": 1141,
-        "fioul": 1014,
-        "gaz": 8068,
-        "hydraulique": 14713,
-        "load": 65713,
-        "nucleaire": 46409,
-        "pompage": 0,
-        "prevision_j": 67200,
-        "prevision_j1": 67400,
-        "solaire": 0,
-        "taux_co2": 65
-      },
-      {
-        "at": "2026-12-04T17:15:00+00:00",
-        "bioenergies": 1008,
-        "charbon": 0,
-        "ech_physiques": -6058,
-        "eolien": 1269,
-        "fioul": 968,
-        "gaz": 8084,
-        "hydraulique": 14590,
-        "load": 66177,
-        "nucleaire": 46437,
-        "pompage": 0,
-        "prevision_j": 67050,
-        "prevision_j1": 67800,
-        "solaire": 0,
-        "taux_co2": 65
-      },
-      {
-        "at": "2026-12-04T17:30:00+00:00",
-        "bioenergies": 1001,
-        "charbon": 0,
-        "ech_physiques": -5374,
-        "eolien": 1309,
-        "fioul": 973,
-        "gaz": 8060,
-        "hydraulique": 14461,
-        "load": 66788,
-        "nucleaire": 46450,
-        "pompage": 0,
-        "prevision_j": 66900,
-        "prevision_j1": 68200,
-        "solaire": 0,
-        "taux_co2": 65
-      },
-      {
-        "at": "2026-12-04T17:45:00+00:00",
-        "bioenergies": 1001,
-        "charbon": 0,
-        "ech_physiques": -5169,
-        "eolien": 1355,
-        "fioul": 972,
-        "gaz": 7904,
-        "hydraulique": 14416,
-        "load": 66970,
-        "nucleaire": 46460,
-        "pompage": 0,
-        "prevision_j": 67450,
-        "prevision_j1": 68700,
-        "solaire": 0,
-        "taux_co2": 64
-      },
-      {
-        "at": "2026-12-04T18:00:00+00:00",
-        "bioenergies": 999,
-        "charbon": 0,
-        "ech_physiques": -5108,
-        "eolien": 1433,
-        "fioul": 971,
-        "gaz": 7760,
-        "hydraulique": 14645,
-        "load": 67366,
-        "nucleaire": 46452,
-        "pompage": 0,
-        "prevision_j": 68000,
-        "prevision_j1": 69200,
-        "solaire": 0,
-        "taux_co2": 63
-      },
-      {
-        "at": "2026-12-04T18:15:00+00:00",
-        "bioenergies": 1001,
-        "charbon": 0,
-        "ech_physiques": -5452,
-        "eolien": 1527,
-        "fioul": 1019,
-        "gaz": 7842,
-        "hydraulique": 14100,
-        "load": 66816,
-        "nucleaire": 46459,
-        "pompage": -2,
-        "prevision_j": 67500,
-        "prevision_j1": 68650,
-        "solaire": 0,
-        "taux_co2": 64
-      },
-      {
-        "at": "2026-12-04T18:30:00+00:00",
-        "bioenergies": 1005,
-        "charbon": 0,
-        "ech_physiques": -5390,
-        "eolien": 1534,
-        "fioul": 1018,
-        "gaz": 8086,
-        "hydraulique": 13902,
-        "load": 66729,
-        "nucleaire": 46470,
-        "pompage": 0,
-        "prevision_j": 67000,
-        "prevision_j1": 68100,
-        "solaire": 0,
-        "taux_co2": 66
-      },
-      {
-        "at": "2026-12-04T18:45:00+00:00",
-        "bioenergies": 1011,
-        "charbon": 0,
-        "ech_physiques": -5741,
-        "eolien": 1541,
-        "fioul": 664,
-        "gaz": 7969,
-        "hydraulique": 13683,
-        "load": 65701,
-        "nucleaire": 46476,
-        "pompage": -1,
-        "prevision_j": 66500,
-        "prevision_j1": 67550,
-        "solaire": 0,
-        "taux_co2": 62
-      },
-      {
-        "at": "2026-12-04T19:00:00+00:00",
-        "bioenergies": 1015,
-        "charbon": 0,
-        "ech_physiques": -6123,
-        "eolien": 1615,
-        "fioul": 664,
-        "gaz": 7902,
-        "hydraulique": 12996,
-        "load": 64757,
-        "nucleaire": 46508,
-        "pompage": -1,
-        "prevision_j": 66000,
-        "prevision_j1": 67000,
-        "solaire": 0,
-        "taux_co2": 62
-      },
-      {
-        "at": "2026-12-04T19:15:00+00:00",
-        "bioenergies": 1010,
-        "charbon": 0,
-        "ech_physiques": -6505,
-        "eolien": 1695,
-        "fioul": 408,
-        "gaz": 7974,
-        "hydraulique": 12712,
-        "load": 64218,
-        "nucleaire": 46656,
-        "pompage": -1,
-        "prevision_j": 65000,
-        "prevision_j1": 66000,
-        "solaire": 0,
-        "taux_co2": 60
-      },
-      {
-        "at": "2026-12-04T19:30:00+00:00",
-        "bioenergies": 1012,
-        "charbon": 0,
-        "ech_physiques": -6733,
-        "eolien": 1685,
-        "fioul": 397,
-        "gaz": 7957,
-        "hydraulique": 11898,
-        "load": 63209,
-        "nucleaire": 46785,
-        "pompage": -2,
-        "prevision_j": 64000,
-        "prevision_j1": 65000,
-        "solaire": 0,
-        "taux_co2": 60
-      },
-      {
-        "at": "2026-12-04T19:45:00+00:00",
-        "bioenergies": 1014,
-        "charbon": 0,
-        "ech_physiques": -6455,
-        "eolien": 1730,
-        "fioul": 396,
-        "gaz": 7993,
-        "hydraulique": 10949,
-        "load": 62525,
-        "nucleaire": 46818,
-        "pompage": -1,
-        "prevision_j": 63250,
-        "prevision_j1": 64200,
-        "solaire": 0,
-        "taux_co2": 61
-      },
-      {
-        "at": "2026-12-04T20:00:00+00:00",
-        "bioenergies": 1011,
-        "charbon": 0,
-        "ech_physiques": -6683,
-        "eolien": 1762,
-        "fioul": 396,
-        "gaz": 7947,
-        "hydraulique": 10256,
-        "load": 61441,
-        "nucleaire": 46796,
-        "pompage": -1,
-        "prevision_j": 62500,
-        "prevision_j1": 63400,
-        "solaire": 0,
-        "taux_co2": 62
-      },
-      {
-        "at": "2026-12-04T20:15:00+00:00",
-        "bioenergies": 1012,
-        "charbon": 0,
-        "ech_physiques": -6265,
-        "eolien": 1780,
-        "fioul": 396,
-        "gaz": 7937,
-        "hydraulique": 9411,
-        "load": 61245,
-        "nucleaire": 46826,
-        "pompage": 0,
-        "prevision_j": 61950,
-        "prevision_j1": 62800,
-        "solaire": 0,
-        "taux_co2": 62
-      },
-      {
-        "at": "2026-12-04T20:30:00+00:00",
-        "bioenergies": 1007,
-        "charbon": 0,
-        "ech_physiques": -6122,
-        "eolien": 1748,
-        "fioul": 395,
-        "gaz": 7798,
-        "hydraulique": 8802,
-        "load": 60499,
-        "nucleaire": 46851,
-        "pompage": 0,
-        "prevision_j": 61400,
-        "prevision_j1": 62200,
-        "solaire": 0,
-        "taux_co2": 62
-      },
-      {
-        "at": "2026-12-04T20:45:00+00:00",
-        "bioenergies": 1007,
-        "charbon": 0,
-        "ech_physiques": -5573,
-        "eolien": 1748,
-        "fioul": 396,
-        "gaz": 7780,
-        "hydraulique": 7756,
-        "load": 60163,
-        "nucleaire": 46843,
-        "pompage": -1,
-        "prevision_j": 60750,
-        "prevision_j1": 61500,
-        "solaire": 0,
-        "taux_co2": 63
-      },
-      {
-        "at": "2026-12-04T21:00:00+00:00",
-        "bioenergies": 1016,
-        "charbon": 0,
-        "ech_physiques": -5103,
-        "eolien": 1696,
-        "fioul": 326,
-        "gaz": 7513,
-        "hydraulique": 7788,
-        "load": 60075,
-        "nucleaire": 46858,
-        "pompage": -2,
-        "prevision_j": 60100,
-        "prevision_j1": 60800,
-        "solaire": 0,
-        "taux_co2": 61
-      },
-      {
-        "at": "2026-12-04T21:15:00+00:00",
-        "bioenergies": 1006,
-        "charbon": 0,
-        "ech_physiques": -3537,
-        "eolien": 1605,
-        "fioul": 315,
-        "gaz": 7402,
-        "hydraulique": 7229,
-        "load": 61037,
-        "nucleaire": 46861,
-        "pompage": -2,
-        "prevision_j": 60750,
-        "prevision_j1": 61450,
-        "solaire": 0,
-        "taux_co2": 61
-      },
-      {
-        "at": "2026-12-04T21:30:00+00:00",
-        "bioenergies": 1009,
-        "charbon": 0,
-        "ech_physiques": -3459,
-        "eolien": 1566,
-        "fioul": 297,
-        "gaz": 7270,
-        "hydraulique": 7156,
-        "load": 60737,
-        "nucleaire": 46884,
-        "pompage": -38,
-        "prevision_j": 61400,
-        "prevision_j1": 62100,
-        "solaire": 0,
-        "taux_co2": 60
-      },
-      {
         "at": "2026-12-04T21:45:00+00:00",
         "bioenergies": 1016,
         "charbon": 0,
@@ -21042,6 +21404,584 @@
         "prevision_j1": 61900,
         "solaire": 5284,
         "taux_co2": 51
+      },
+      {
+        "at": "2026-12-05T13:15:00+00:00",
+        "bioenergies": 1005,
+        "charbon": 0,
+        "ech_physiques": -4103,
+        "eolien": 1410,
+        "fioul": 43,
+        "gaz": 7045,
+        "hydraulique": 6627,
+        "load": 64517,
+        "nucleaire": 47797,
+        "pompage": -359,
+        "prevision_j": 62575,
+        "prevision_j1": 62100,
+        "solaire": 5065,
+        "taux_co2": 51
+      },
+      {
+        "at": "2026-12-05T13:30:00+00:00",
+        "bioenergies": 1006,
+        "charbon": 0,
+        "ech_physiques": -4137,
+        "eolien": 1462,
+        "fioul": 42,
+        "gaz": 7042,
+        "hydraulique": 6370,
+        "load": 63949,
+        "nucleaire": 47802,
+        "pompage": -357,
+        "prevision_j": 63243,
+        "prevision_j1": 62300,
+        "solaire": 4746,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T13:45:00+00:00",
+        "bioenergies": 1001,
+        "charbon": 0,
+        "ech_physiques": -4382,
+        "eolien": 1475,
+        "fioul": 43,
+        "gaz": 7000,
+        "hydraulique": 6554,
+        "load": 63501,
+        "nucleaire": 47780,
+        "pompage": -321,
+        "prevision_j": 62835,
+        "prevision_j1": 61900,
+        "solaire": 4355,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T14:00:00+00:00",
+        "bioenergies": 1010,
+        "charbon": 0,
+        "ech_physiques": -4415,
+        "eolien": 1525,
+        "fioul": 42,
+        "gaz": 7076,
+        "hydraulique": 6587,
+        "load": 63134,
+        "nucleaire": 47789,
+        "pompage": -325,
+        "prevision_j": 62426,
+        "prevision_j1": 61500,
+        "solaire": 3855,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T14:15:00+00:00",
+        "bioenergies": 1007,
+        "charbon": 0,
+        "ech_physiques": -5263,
+        "eolien": 1516,
+        "fioul": 43,
+        "gaz": 7097,
+        "hydraulique": 7528,
+        "load": 62915,
+        "nucleaire": 47803,
+        "pompage": -319,
+        "prevision_j": 62043,
+        "prevision_j1": 61100,
+        "solaire": 3417,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T14:30:00+00:00",
+        "bioenergies": 1016,
+        "charbon": 0,
+        "ech_physiques": -5407,
+        "eolien": 1622,
+        "fioul": 43,
+        "gaz": 7064,
+        "hydraulique": 7623,
+        "load": 62290,
+        "nucleaire": 47858,
+        "pompage": -323,
+        "prevision_j": 61660,
+        "prevision_j1": 60700,
+        "solaire": 2806,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T14:45:00+00:00",
+        "bioenergies": 1013,
+        "charbon": 0,
+        "ech_physiques": -5715,
+        "eolien": 1725,
+        "fioul": 43,
+        "gaz": 7076,
+        "hydraulique": 7601,
+        "load": 61568,
+        "nucleaire": 47830,
+        "pompage": -317,
+        "prevision_j": 61530,
+        "prevision_j1": 60300,
+        "solaire": 2321,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T15:00:00+00:00",
+        "bioenergies": 1014,
+        "charbon": 0,
+        "ech_physiques": -6061,
+        "eolien": 1720,
+        "fioul": 43,
+        "gaz": 7120,
+        "hydraulique": 8125,
+        "load": 61384,
+        "nucleaire": 47848,
+        "pompage": -321,
+        "prevision_j": 61400,
+        "prevision_j1": 59900,
+        "solaire": 1898,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T15:15:00+00:00",
+        "bioenergies": 1008,
+        "charbon": 0,
+        "ech_physiques": -6005,
+        "eolien": 1710,
+        "fioul": 42,
+        "gaz": 7134,
+        "hydraulique": 8127,
+        "load": 61202,
+        "nucleaire": 47823,
+        "pompage": 0,
+        "prevision_j": 61450,
+        "prevision_j1": 60000,
+        "solaire": 1371,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T15:30:00+00:00",
+        "bioenergies": 1009,
+        "charbon": 0,
+        "ech_physiques": -6291,
+        "eolien": 1803,
+        "fioul": 43,
+        "gaz": 7108,
+        "hydraulique": 8605,
+        "load": 61065,
+        "nucleaire": 47805,
+        "pompage": -11,
+        "prevision_j": 61500,
+        "prevision_j1": 60100,
+        "solaire": 1000,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T15:45:00+00:00",
+        "bioenergies": 1013,
+        "charbon": 0,
+        "ech_physiques": -6444,
+        "eolien": 1829,
+        "fioul": 42,
+        "gaz": 7111,
+        "hydraulique": 8988,
+        "load": 61062,
+        "nucleaire": 47864,
+        "pompage": -11,
+        "prevision_j": 61700,
+        "prevision_j1": 60400,
+        "solaire": 684,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T16:00:00+00:00",
+        "bioenergies": 1014,
+        "charbon": 0,
+        "ech_physiques": -6436,
+        "eolien": 1839,
+        "fioul": 43,
+        "gaz": 7152,
+        "hydraulique": 9409,
+        "load": 61325,
+        "nucleaire": 47861,
+        "pompage": -15,
+        "prevision_j": 61900,
+        "prevision_j1": 60700,
+        "solaire": 469,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T16:15:00+00:00",
+        "bioenergies": 1010,
+        "charbon": 0,
+        "ech_physiques": -6181,
+        "eolien": 1911,
+        "fioul": 43,
+        "gaz": 7147,
+        "hydraulique": 9863,
+        "load": 62001,
+        "nucleaire": 47894,
+        "pompage": -31,
+        "prevision_j": 62750,
+        "prevision_j1": 61650,
+        "solaire": 347,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T16:30:00+00:00",
+        "bioenergies": 1013,
+        "charbon": 0,
+        "ech_physiques": -6155,
+        "eolien": 1927,
+        "fioul": 43,
+        "gaz": 7138,
+        "hydraulique": 10704,
+        "load": 62802,
+        "nucleaire": 47898,
+        "pompage": -29,
+        "prevision_j": 63600,
+        "prevision_j1": 62600,
+        "solaire": 242,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T16:45:00+00:00",
+        "bioenergies": 1010,
+        "charbon": 0,
+        "ech_physiques": -5725,
+        "eolien": 1971,
+        "fioul": 43,
+        "gaz": 7138,
+        "hydraulique": 10728,
+        "load": 63017,
+        "nucleaire": 47887,
+        "pompage": -33,
+        "prevision_j": 64250,
+        "prevision_j1": 63350,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T17:00:00+00:00",
+        "bioenergies": 1014,
+        "charbon": 0,
+        "ech_physiques": -5515,
+        "eolien": 2008,
+        "fioul": 42,
+        "gaz": 7176,
+        "hydraulique": 10987,
+        "load": 63803,
+        "nucleaire": 47842,
+        "pompage": -31,
+        "prevision_j": 64900,
+        "prevision_j1": 64100,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T17:15:00+00:00",
+        "bioenergies": 1014,
+        "charbon": 0,
+        "ech_physiques": -5477,
+        "eolien": 2032,
+        "fioul": 43,
+        "gaz": 7156,
+        "hydraulique": 11231,
+        "load": 63863,
+        "nucleaire": 47900,
+        "pompage": -32,
+        "prevision_j": 65400,
+        "prevision_j1": 64700,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T17:30:00+00:00",
+        "bioenergies": 1012,
+        "charbon": 0,
+        "ech_physiques": -5413,
+        "eolien": 2177,
+        "fioul": 43,
+        "gaz": 7155,
+        "hydraulique": 11130,
+        "load": 64342,
+        "nucleaire": 47963,
+        "pompage": 0,
+        "prevision_j": 65900,
+        "prevision_j1": 65300,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T17:45:00+00:00",
+        "bioenergies": 1012,
+        "charbon": 0,
+        "ech_physiques": -5002,
+        "eolien": 2227,
+        "fioul": 43,
+        "gaz": 7164,
+        "hydraulique": 11184,
+        "load": 64691,
+        "nucleaire": 48024,
+        "pompage": -1,
+        "prevision_j": 66200,
+        "prevision_j1": 65700,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T18:00:00+00:00",
+        "bioenergies": 1010,
+        "charbon": 0,
+        "ech_physiques": -4862,
+        "eolien": 2261,
+        "fioul": 42,
+        "gaz": 7168,
+        "hydraulique": 10912,
+        "load": 65011,
+        "nucleaire": 48168,
+        "pompage": 0,
+        "prevision_j": 66500,
+        "prevision_j1": 66100,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T18:15:00+00:00",
+        "bioenergies": 1014,
+        "charbon": 0,
+        "ech_physiques": -4569,
+        "eolien": 2341,
+        "fioul": 43,
+        "gaz": 7157,
+        "hydraulique": 10213,
+        "load": 64846,
+        "nucleaire": 48252,
+        "pompage": 0,
+        "prevision_j": 66150,
+        "prevision_j1": 65800,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T18:30:00+00:00",
+        "bioenergies": 1007,
+        "charbon": 0,
+        "ech_physiques": -4315,
+        "eolien": 2345,
+        "fioul": 42,
+        "gaz": 7160,
+        "hydraulique": 9653,
+        "load": 64534,
+        "nucleaire": 48413,
+        "pompage": 0,
+        "prevision_j": 65800,
+        "prevision_j1": 65500,
+        "solaire": 0,
+        "taux_co2": 52
+      },
+      {
+        "at": "2026-12-05T18:45:00+00:00",
+        "bioenergies": 1013,
+        "charbon": 0,
+        "ech_physiques": -4523,
+        "eolien": 2354,
+        "fioul": 42,
+        "gaz": 7176,
+        "hydraulique": 9247,
+        "load": 63992,
+        "nucleaire": 48578,
+        "pompage": 0,
+        "prevision_j": 65200,
+        "prevision_j1": 64950,
+        "solaire": 0,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T19:00:00+00:00",
+        "bioenergies": 1013,
+        "charbon": 0,
+        "ech_physiques": -4567,
+        "eolien": 2386,
+        "fioul": 43,
+        "gaz": 7152,
+        "hydraulique": 8726,
+        "load": 63536,
+        "nucleaire": 48735,
+        "pompage": 0,
+        "prevision_j": 64600,
+        "prevision_j1": 64400,
+        "solaire": 0,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T19:15:00+00:00",
+        "bioenergies": 1011,
+        "charbon": 0,
+        "ech_physiques": -4653,
+        "eolien": 2366,
+        "fioul": 42,
+        "gaz": 7141,
+        "hydraulique": 8149,
+        "load": 62915,
+        "nucleaire": 48851,
+        "pompage": -1,
+        "prevision_j": 63750,
+        "prevision_j1": 63600,
+        "solaire": 0,
+        "taux_co2": 53
+      },
+      {
+        "at": "2026-12-05T19:30:00+00:00",
+        "bioenergies": 1015,
+        "charbon": 0,
+        "ech_physiques": -4654,
+        "eolien": 2458,
+        "fioul": 42,
+        "gaz": 7154,
+        "hydraulique": 7487,
+        "load": 62370,
+        "nucleaire": 48875,
+        "pompage": 0,
+        "prevision_j": 62900,
+        "prevision_j1": 62800,
+        "solaire": 0,
+        "taux_co2": 54
+      },
+      {
+        "at": "2026-12-05T19:45:00+00:00",
+        "bioenergies": 1009,
+        "charbon": 0,
+        "ech_physiques": -4843,
+        "eolien": 2441,
+        "fioul": 43,
+        "gaz": 7169,
+        "hydraulique": 6745,
+        "load": 61431,
+        "nucleaire": 48873,
+        "pompage": -1,
+        "prevision_j": 62000,
+        "prevision_j1": 62250,
+        "solaire": 0,
+        "taux_co2": 54
+      },
+      {
+        "at": "2026-12-05T20:00:00+00:00",
+        "bioenergies": 998,
+        "charbon": 0,
+        "ech_physiques": -5126,
+        "eolien": 2414,
+        "fioul": 42,
+        "gaz": 7133,
+        "hydraulique": 6917,
+        "load": 61191,
+        "nucleaire": 48822,
+        "pompage": 0,
+        "prevision_j": 61100,
+        "prevision_j1": 61700,
+        "solaire": 0,
+        "taux_co2": 54
+      },
+      {
+        "at": "2026-12-05T20:15:00+00:00",
+        "bioenergies": 1012,
+        "charbon": 0,
+        "ech_physiques": -5438,
+        "eolien": 2366,
+        "fioul": 43,
+        "gaz": 7129,
+        "hydraulique": 6518,
+        "load": 60467,
+        "nucleaire": 48836,
+        "pompage": 0,
+        "prevision_j": 60600,
+        "prevision_j1": 61200,
+        "solaire": 0,
+        "taux_co2": 54
+      },
+      {
+        "at": "2026-12-05T20:30:00+00:00",
+        "bioenergies": 1014,
+        "charbon": 0,
+        "ech_physiques": -5067,
+        "eolien": 2397,
+        "fioul": 42,
+        "gaz": 7110,
+        "hydraulique": 6040,
+        "load": 60079,
+        "nucleaire": 48804,
+        "pompage": -247,
+        "prevision_j": 60100,
+        "prevision_j1": 60700,
+        "solaire": 0,
+        "taux_co2": 55
+      },
+      {
+        "at": "2026-12-05T20:45:00+00:00",
+        "bioenergies": 1013,
+        "charbon": 0,
+        "ech_physiques": -4748,
+        "eolien": 2330,
+        "fioul": 42,
+        "gaz": 7096,
+        "hydraulique": 5791,
+        "load": 59649,
+        "nucleaire": 48873,
+        "pompage": -740,
+        "prevision_j": 59600,
+        "prevision_j1": 60250,
+        "solaire": 0,
+        "taux_co2": 55
+      },
+      {
+        "at": "2026-12-05T21:00:00+00:00",
+        "bioenergies": 1010,
+        "charbon": 0,
+        "ech_physiques": -4884,
+        "eolien": 2322,
+        "fioul": 42,
+        "gaz": 7044,
+        "hydraulique": 5735,
+        "load": 59345,
+        "nucleaire": 48824,
+        "pompage": -736,
+        "prevision_j": 59100,
+        "prevision_j1": 59800,
+        "solaire": 0,
+        "taux_co2": 55
+      },
+      {
+        "at": "2026-12-05T21:15:00+00:00",
+        "bioenergies": 1012,
+        "charbon": 0,
+        "ech_physiques": -4189,
+        "eolien": 2298,
+        "fioul": 42,
+        "gaz": 7031,
+        "hydraulique": 5667,
+        "load": 59951,
+        "nucleaire": 48834,
+        "pompage": -735,
+        "prevision_j": 59700,
+        "prevision_j1": 60400,
+        "solaire": 0,
+        "taux_co2": 55
+      },
+      {
+        "at": "2026-12-05T21:30:00+00:00",
+        "bioenergies": 1014,
+        "charbon": 0,
+        "ech_physiques": -3796,
+        "eolien": 2311,
+        "fioul": 42,
+        "gaz": 7068,
+        "hydraulique": 5570,
+        "load": 60277,
+        "nucleaire": 48821,
+        "pompage": -745,
+        "prevision_j": 60300,
+        "prevision_j1": 61000,
+        "solaire": 0,
+        "taux_co2": 55
       }
     ],
     "power_prices_daily": [
@@ -27286,7 +28226,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 15893.0
     },
     {
@@ -27299,7 +28239,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 1758.0
     },
     {
@@ -27312,7 +28252,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 3275.0
     },
     {
@@ -27325,7 +28265,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 4574.0
     },
     {
@@ -27338,7 +28278,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 300.0
     },
     {
@@ -27351,7 +28291,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 1720.0
     },
     {
@@ -27364,7 +28304,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "Mt",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 281.94
     },
     {
@@ -27377,7 +28317,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "Mt",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 280.82
     },
     {
@@ -27390,7 +28330,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "Mt",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt",
       "value": 208.66
     },
     {
@@ -27447,100 +28387,100 @@
     },
     {
       "as_of": "2026-12-05",
-      "change": -1783,
+      "change": 198,
       "comparison": "vs ~1 h",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_load",
       "label": "Demande France",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 63712
+      "value": 60277
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "export si négatif · import si positif",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_exchange",
       "label": "Solde des échanges physiques",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": -4394
+      "value": -3796
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_nucleaire",
       "label": "Nucléaire",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 47782
+      "value": 48821
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_gaz",
       "label": "Gaz électrique",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 6946
+      "value": 7068
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_eolien",
       "label": "Éolien",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 1374
+      "value": 2311
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_solaire",
       "label": "Solaire",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 5284
+      "value": 0
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_hydraulique",
       "label": "Hydraulique",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 6030
+      "value": 5570
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_bioenergies",
       "label": "Bioénergies",
       "sector": "power",
@@ -27553,44 +28493,44 @@
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "demande − éolien − solaire",
-      "detail": "Calcul indicatif, sans jugement sur le prix ni l'appel au gaz. Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Calcul indicatif, sans jugement sur le prix ni l'appel au gaz. Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_residual",
       "label": "Demande résiduelle indicative",
       "sector": "power",
       "source": "Calcul sur RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 57054
+      "value": 57966
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "production française",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_carbon",
       "label": "Intensité CO₂ estimée",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "g/kWh",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 51
+      "value": 55
     },
     {
       "as_of": "2026-12-05",
       "change": null,
       "comparison": "réalisé − prévision réactualisée le jour même",
-      "detail": "Observation 2026-12-05T13:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-05T21:30:00+00:00 UTC",
       "id": "power_load_gap",
       "label": "Écart à prévision de demande J",
       "sector": "power",
       "source": "Calcul sur RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 1806
+      "value": -23
     },
     {
-      "as_of": "2026-12-03",
-      "change": -0.77,
+      "as_of": "2026-12-04",
+      "change": -0.64,
       "comparison": "points vs veille",
       "detail": "Estimé par les opérateurs",
       "id": "gas_eu",
@@ -27599,11 +28539,11 @@
       "source": "GIE AGSI+",
       "unit": "%",
       "url": "https://agsi.gie.eu/",
-      "value": 62.54
+      "value": 61.74
     },
     {
-      "as_of": "2026-12-03",
-      "change": -8.733,
+      "as_of": "2026-12-04",
+      "change": -7.299,
       "comparison": "vs veille",
       "detail": "Estimé par les opérateurs",
       "id": "gas_eu_twh",
@@ -27612,10 +28552,10 @@
       "source": "GIE AGSI+",
       "unit": "TWh",
       "url": "https://agsi.gie.eu/",
-      "value": 708.128
+      "value": 699.073
     },
     {
-      "as_of": "2026-12-03",
+      "as_of": "2026-12-04",
       "change": null,
       "comparison": "positif = soutirage ; négatif = injection",
       "detail": "Estimé par les opérateurs",
@@ -27625,11 +28565,11 @@
       "source": "GIE AGSI+",
       "unit": "GWh/j",
       "url": "https://agsi.gie.eu/",
-      "value": 7887.5
+      "value": 7639.1
     },
     {
-      "as_of": "2026-12-03",
-      "change": -1.11,
+      "as_of": "2026-12-04",
+      "change": -0.97,
       "comparison": "points vs veille",
       "detail": "Déclaré par les opérateurs",
       "id": "gas_fr",
@@ -27638,11 +28578,11 @@
       "source": "GIE AGSI+",
       "unit": "%",
       "url": "https://agsi.gie.eu/",
-      "value": 62.41
+      "value": 61.44
     },
     {
-      "as_of": "2026-12-03",
-      "change": -1.371,
+      "as_of": "2026-12-04",
+      "change": -1.203,
       "comparison": "vs veille",
       "detail": "Déclaré par les opérateurs",
       "id": "gas_fr_twh",
@@ -27651,10 +28591,10 @@
       "source": "GIE AGSI+",
       "unit": "TWh",
       "url": "https://agsi.gie.eu/",
-      "value": 77.313
+      "value": 76.11
     },
     {
-      "as_of": "2026-12-03",
+      "as_of": "2026-12-04",
       "change": null,
       "comparison": "positif = soutirage ; négatif = injection",
       "detail": "Déclaré par les opérateurs",
@@ -27664,11 +28604,11 @@
       "source": "GIE AGSI+",
       "unit": "GWh/j",
       "url": "https://agsi.gie.eu/",
-      "value": 1370.8
+      "value": 1203.3
     },
     {
-      "as_of": "2026-12-03",
-      "change": 99.72,
+      "as_of": "2026-12-04",
+      "change": 1.22,
       "comparison": "vs veille",
       "detail": "Estimé par les opérateurs",
       "id": "lng_eu_inventory",
@@ -27677,11 +28617,11 @@
       "source": "GIE ALSI",
       "unit": "10³ m³ GNL",
       "url": "https://alsi.gie.eu/",
-      "value": 5634.76
+      "value": 5775.1
     },
     {
-      "as_of": "2026-12-03",
-      "change": -362.7,
+      "as_of": "2026-12-04",
+      "change": 260.6,
       "comparison": "vs veille",
       "detail": "Estimé par les opérateurs",
       "id": "lng_eu_sendout",
@@ -27690,59 +28630,59 @@
       "source": "GIE ALSI",
       "unit": "GWh/j",
       "url": "https://alsi.gie.eu/",
-      "value": 4251.6
+      "value": 4559.1
     },
     {
-      "as_of": "2026-12-03",
-      "change": -129.91,
+      "as_of": "2026-12-04",
+      "change": -39.61,
       "comparison": "vs veille",
-      "detail": "Déclaré par les opérateurs",
+      "detail": "Estimé par les opérateurs",
       "id": "lng_fr_inventory",
       "label": "GNL en cuves France",
       "sector": "gas",
       "source": "GIE ALSI",
       "unit": "10³ m³ GNL",
       "url": "https://alsi.gie.eu/",
-      "value": 630.99
+      "value": 591.38
     },
     {
-      "as_of": "2026-12-03",
-      "change": -329.6,
+      "as_of": "2026-12-04",
+      "change": -67.8,
       "comparison": "vs veille",
-      "detail": "Déclaré par les opérateurs",
+      "detail": "Estimé par les opérateurs",
       "id": "lng_fr_sendout",
       "label": "Émission terminaux GNL France",
       "sector": "gas",
       "source": "GIE ALSI",
       "unit": "GWh/j",
       "url": "https://alsi.gie.eu/",
-      "value": 427.3
+      "value": 359.5
     },
     {
-      "as_of": "2026-12-05",
+      "as_of": "2026-12-06",
       "change": null,
       "comparison": "prévision J-1, 24 h glissantes",
-      "detail": "Pic prévu à 2026-12-05T18:00:00+00:00 UTC",
+      "detail": "Pic prévu à 2026-12-06T18:00:00+00:00 UTC",
       "id": "power_forecast_fr",
       "label": "Pic prévu 24 h · France",
       "sector": "power",
       "source": "ENTSO-E · prévision J-1",
       "unit": "MW",
       "url": "https://transparency.entsoe.eu/",
-      "value": 66100
+      "value": 68200
     },
     {
-      "as_of": "2026-12-05",
+      "as_of": "2026-12-06",
       "change": null,
       "comparison": "prévision J-1, 24 h glissantes",
-      "detail": "Pic prévu à 2026-12-05T16:30:00+00:00 UTC",
+      "detail": "Pic prévu à 2026-12-06T17:00:00+00:00 UTC",
       "id": "power_forecast_de",
       "label": "Pic prévu 24 h · Allemagne/Luxembourg",
       "sector": "power",
       "source": "ENTSO-E · prévision J-1",
       "unit": "MW",
       "url": "https://transparency.entsoe.eu/",
-      "value": 61410
+      "value": 62073
     },
     {
       "as_of": "2026-10-25",
@@ -27966,27 +28906,27 @@
   "schema": 3,
   "sources": {
     "alsi": {
-      "as_of": "2026-12-03",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-04",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://alsi.gie.eu/"
     },
     "alsi_fr": {
-      "as_of": "2026-12-03",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-04",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://alsi.gie.eu/"
     },
     "brent": {
       "as_of": "2026-10-20",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
     },
     "cereobs": {
       "as_of": "2026-11-30",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "FranceAgriMer : reproduction avec mention de la source",
       "provenance": "Céré’Obs · tableaux nationaux publiés, attribution conservée",
       "published": "2026-12-04",
@@ -27995,7 +28935,7 @@
     },
     "cocoa": {
       "as_of": "2026-08-31",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "provenance": "ICCO · trois faits du communiqué public ; bulletin payant non téléchargé",
       "published": "2026-08-31",
       "status": "ok",
@@ -28003,7 +28943,7 @@
     },
     "coffee": {
       "as_of": "2026-07",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "USDA FAS · données publiques, attribution conservée",
       "provenance": "USDA FAS PS&D · fichier public café · données de campagne",
       "status": "ok",
@@ -28011,45 +28951,45 @@
     },
     "crop_progress": {
       "as_of": "2026-11-15",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "published": "2026-11-16",
       "status": "error",
       "url": "https://esmis.nal.usda.gov/sites/default/release-files/796149/prog4626.txt"
     },
     "entsoe_de": {
-      "as_of": "2026-12-05T16:30:00+00:00",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-06T17:00:00+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://transparency.entsoe.eu/"
     },
     "entsoe_fr": {
-      "as_of": "2026-12-05T18:00:00+00:00",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-06T18:00:00+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://transparency.entsoe.eu/"
     },
     "gas": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://ir.eia.gov/ngs/ngs.html"
     },
     "gie": {
-      "as_of": "2026-12-03",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-04",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://agsi.gie.eu/"
     },
     "gie_fr": {
-      "as_of": "2026-12-03",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-04",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://agsi.gie.eu/"
     },
     "henry": {
       "as_of": "2026-12-01",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/dnav/ng/NG_PRI_FUT_S1_D.htm"
     },
@@ -28060,7 +29000,7 @@
     },
     "news": {
       "as_of": "2026-12-03",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/rss/todayinenergy.xml"
     },
@@ -28072,32 +29012,32 @@
     },
     "oil": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_flows": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_history": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "published": "2026-12-02",
       "status": "ok",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_price_history": {
       "as_of": "2026-12-01",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://fred.stlouisfed.org/"
     },
     "power_price_be": {
       "as_of": "2026-12-06T22:45:00+00:00",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -28105,7 +29045,7 @@
     },
     "power_price_de": {
       "as_of": "2026-12-06T22:45:00+00:00",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -28113,15 +29053,15 @@
     },
     "power_price_fr": {
       "as_of": "2026-12-06T22:45:00+00:00",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
       "url": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?c=FR"
     },
     "power_price_it_north": {
-      "as_of": "2026-12-05T22:45:00+00:00",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-06T22:45:00+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -28129,41 +29069,41 @@
     },
     "power_seasonal": {
       "as_of": "2026-12-05",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Moyenne quotidienne pondérée par durée · Fraunhofer / SMARD",
       "status": "ok",
       "url": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?c=FR"
     },
     "rte_power": {
-      "as_of": "2026-12-05T13:00:00+00:00",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "as_of": "2026-12-05T21:30:00+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/"
     },
     "ttf_monthly": {
       "as_of": "2026-11",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "licence": "Banque mondiale · conditions des jeux de données ; attribution BCE pour le change",
       "provenance": "TTF · moyenne mensuelle Banque mondiale · conversion BCE EUR/MWh",
       "status": "ok",
       "url": "https://www.worldbank.org/en/research/commodity-markets"
     },
     "ttf_ngp": {
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "message": "Cours spot sous licence non connecté ; aucun cours de substitution.",
       "status": "needs_licence",
       "url": "https://www.eex.com/en/market-data/licensing-policies"
     },
     "wasde": {
       "as_of": "2026-11",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "status": "ok",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796142/wasde1126.txt"
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt"
     },
     "wti": {
       "as_of": "2026-10-20",
-      "checked_at": "2026-12-05T13:20:44+00:00",
+      "checked_at": "2026-12-05T21:54:06+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
