@@ -64,7 +64,7 @@
       "url": "https://ir.eia.gov/ngs/schedule.html"
     }
   ],
-  "generated_at": "2026-12-06T21:52:54+00:00",
+  "generated_at": "2026-12-07T03:30:13+00:00",
   "history": {
     "gas_eu": [
       {
@@ -27732,6 +27732,10 @@
       {
         "date": "2026-12-06",
         "value": 246.39
+      },
+      {
+        "date": "2026-12-07",
+        "value": 317.44
       }
     ],
     "ttf_monthly": [
@@ -28555,7 +28559,7 @@
     },
     {
       "as_of": "2026-12-05",
-      "change": -6.264,
+      "change": -6.263,
       "comparison": "vs veille",
       "detail": "Estimé par les opérateurs",
       "id": "gas_eu_twh",
@@ -28564,7 +28568,7 @@
       "source": "GIE AGSI+",
       "unit": "TWh",
       "url": "https://agsi.gie.eu/",
-      "value": 694.502
+      "value": 694.503
     },
     {
       "as_of": "2026-12-05",
@@ -28919,26 +28923,26 @@
   "sources": {
     "alsi": {
       "as_of": "2026-12-05",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://alsi.gie.eu/"
     },
     "alsi_fr": {
       "as_of": "2026-12-05",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://alsi.gie.eu/"
     },
     "brent": {
       "as_of": "2026-10-20",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
     },
     "cereobs": {
       "as_of": "2026-11-30",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "FranceAgriMer : reproduction avec mention de la source",
       "provenance": "Céré’Obs · tableaux nationaux publiés, attribution conservée",
       "published": "2026-12-04",
@@ -28947,7 +28951,7 @@
     },
     "cocoa": {
       "as_of": "2026-08-31",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "provenance": "ICCO · trois faits du communiqué public ; bulletin payant non téléchargé",
       "published": "2026-08-31",
       "status": "ok",
@@ -28955,7 +28959,7 @@
     },
     "coffee": {
       "as_of": "2026-07",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "USDA FAS · données publiques, attribution conservée",
       "provenance": "USDA FAS PS&D · fichier public café · données de campagne",
       "status": "ok",
@@ -28963,7 +28967,7 @@
     },
     "crop_progress": {
       "as_of": "2026-11-15",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "published": "2026-11-16",
       "status": "error",
@@ -28971,37 +28975,37 @@
     },
     "entsoe_de": {
       "as_of": "2026-12-07T15:15:00+00:00",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://transparency.entsoe.eu/"
     },
     "entsoe_fr": {
       "as_of": "2026-12-07T18:00:00+00:00",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://transparency.entsoe.eu/"
     },
     "gas": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://ir.eia.gov/ngs/ngs.html"
     },
     "gie": {
       "as_of": "2026-12-05",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://agsi.gie.eu/"
     },
     "gie_fr": {
       "as_of": "2026-12-05",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://agsi.gie.eu/"
     },
     "henry": {
       "as_of": "2026-12-01",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/dnav/ng/NG_PRI_FUT_S1_D.htm"
     },
@@ -29012,7 +29016,7 @@
     },
     "news": {
       "as_of": "2026-12-03",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/rss/todayinenergy.xml"
     },
@@ -29024,32 +29028,32 @@
     },
     "oil": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_flows": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_history": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "published": "2026-12-02",
       "status": "ok",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_price_history": {
       "as_of": "2026-12-01",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://fred.stlouisfed.org/"
     },
     "power_price_be": {
       "as_of": "2026-12-07T22:45:00+00:00",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -29057,7 +29061,7 @@
     },
     "power_price_de": {
       "as_of": "2026-12-07T22:45:00+00:00",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -29065,7 +29069,7 @@
     },
     "power_price_fr": {
       "as_of": "2026-12-07T22:45:00+00:00",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -29073,15 +29077,15 @@
     },
     "power_price_it_north": {
       "as_of": "2026-12-07T22:45:00+00:00",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
       "url": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?c=IT"
     },
     "power_seasonal": {
-      "as_of": "2026-12-06",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "as_of": "2026-12-07",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Moyenne quotidienne pondérée par durée · Fraunhofer / SMARD",
       "status": "ok",
@@ -29089,33 +29093,34 @@
     },
     "rte_power": {
       "as_of": "2026-12-06T21:30:00+00:00",
-      "checked_at": "2026-12-06T21:52:54+00:00",
-      "status": "ok",
+      "checked_at": "2026-12-07T03:30:13+00:00",
+      "message": "Dernière donnée conservée ; source indisponible.",
+      "status": "error",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/"
     },
     "ttf_monthly": {
       "as_of": "2026-11",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "licence": "Banque mondiale · conditions des jeux de données ; attribution BCE pour le change",
       "provenance": "TTF · moyenne mensuelle Banque mondiale · conversion BCE EUR/MWh",
       "status": "ok",
       "url": "https://www.worldbank.org/en/research/commodity-markets"
     },
     "ttf_ngp": {
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "message": "Cours spot sous licence non connecté ; aucun cours de substitution.",
       "status": "needs_licence",
       "url": "https://www.eex.com/en/market-data/licensing-policies"
     },
     "wasde": {
       "as_of": "2026-11",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "status": "ok",
       "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.txt"
     },
     "wti": {
       "as_of": "2026-10-20",
-      "checked_at": "2026-12-06T21:52:54+00:00",
+      "checked_at": "2026-12-07T03:30:13+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
