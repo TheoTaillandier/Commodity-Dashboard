@@ -1,9 +1,12 @@
 (() => {
     'use strict';
 
-    let snapshot = JSON.parse(document.getElementById('snapshot-data').textContent);
-    let powerHistory = JSON.parse(document.getElementById('power-history-data').textContent);
-    let powerPrices = JSON.parse(document.getElementById('power-price-data').textContent);
+    const math=window.DeskMath, powerAPI=window.CockpitPowerMetrics;
+    const embedded=id=>JSON.parse(document.getElementById(id).textContent);
+    let snapshot=math.reconcile(embedded('snapshot-data'));
+    let powerHistory=powerAPI.unpackRte(embedded('power-history-data'));
+    let powerPrices=powerAPI.unpackPrices(embedded('power-price-data'));
+    let notice='Instantané embarqué', marketLoaded=false;
     let powerSpan = 7;
     let powerPriceSpan = 2;
     let powerCompareZone = 'de';
@@ -40,6 +43,11 @@
       return (Date.now() - Date.parse(sourceDate + 'T12:00:00Z')) / 86400000;
     }
     function stale(item) {
+      if(item.sector==='power'){
+        if(item.id.startsWith('power_forecast_'))return item.as_of<parisDay();
+        const at=item.observed_at||snapshot.sources.rte_power?.as_of;
+        return !Number.isFinite(Date.parse(at))||Date.now()-Date.parse(at)>3*3600000;
+      }
       const limit = item.max_age_days || (/ag_(corn|soy)_(condition|harvest)/.test(item.id) ? 9 : item.id === 'oil_norway_liquids' ? 80 : item.id.startsWith('price_') ? 8 :
         item.source?.startsWith('GIE') ? 4 : ({oil: 13, gas: 13, agri: 49, metals: 800}[item.sector] || 14));
       return age(item) > limit;
@@ -47,12 +55,12 @@
     function safeLink(url) {
       try {
         const parsed = new URL(url);
-        const hosts = ['www.eia.gov', 'ir.eia.gov', 'www.usda.gov', 'pubs.usgs.gov',
+        const hosts = ['opendata.reseaux-energies.fr','transparency.entsoe.eu','www.lme.com','www.eia.gov', 'ir.eia.gov', 'www.usda.gov', 'pubs.usgs.gov',
           'agsi.gie.eu', 'alsi.gie.eu', 'fred.stlouisfed.org', 'www.sodir.no', 'www.eex.com',
           'www.ice.com', 'www.tradingview.com', 'transparency.entsog.eu', 'esmis.nal.usda.gov',
           'www.worldbank.org', 'www.energy-charts.info', 'api.energy-charts.info', 'data.ecb.europa.eu',
           'www.fas.usda.gov','www.nass.usda.gov','cereobs.franceagrimer.fr','www.icco.org'];
-        return parsed.protocol === 'https:' && hosts.includes(parsed.hostname) ? parsed.href : null;
+        return parsed.protocol === 'https:' && !parsed.username && !parsed.password && (hosts.includes(parsed.hostname) || (parsed.hostname==='github.com'&&parsed.pathname==='/datasets/oil-prices')) ? parsed.href : null;
       } catch { return null; }
     }
     function line(text, tag = 'div', className = '') {
@@ -76,9 +84,10 @@
         button.setAttribute('aria-selected', String(button.dataset.page === page));
       }
       for (const section of document.querySelectorAll('.page')) section.hidden = section.id !== page;
-      if (page === 'power') {renderPowerPrices();refreshPowerDirect();refreshRteDirect();}
-      if (page === 'physical') renderTrend();
-      if (page === 'markets' && marketChartMode === 'history') renderMarketHistory();
+      if (page==='markets'&&!marketLoaded) {renderLive();renderQuotes();marketLoaded=true;}
+      if (page==='scenarios') scenarios.open();
+      refreshPanels();
+      if (page==='power') {refreshPowerDirect();refreshRteDirect();}
       window.scrollTo({top:0,behavior:'instant'});
     }
     document.querySelectorAll('.nav button, [data-open]').forEach(button => {
@@ -100,14 +109,18 @@
         oil: 'EIA stocks pétrole', oil_flows: 'EIA flux pétrole', gas: 'EIA gaz US', wasde: 'USDA WASDE', crop_progress:'État & récoltes US',
         news: 'Analyses EIA', cereobs:'Céré’Obs France',coffee:'USDA café',cocoa:'ICCO cacao',gie: 'GIE stockage UE', gie_fr: 'GIE stockage France',
         alsi: 'GIE GNL UE', alsi_fr: 'GIE GNL France', metals: 'USGS métaux'};
+      for(const [key,source] of Object.entries(snapshot.sources||{})){
+        labels[key] ??= byId[key]?.label||source.provenance||key;
+      }
       for (const [id, label] of Object.entries(labels)) {
+        if(!snapshot.sources?.[id])continue;
         const source = snapshot.sources?.[id] || {};
         const sample = {brent:'price_brent',wti:'price_wti',henry:'price_henry',ttf_ngp:'price_ttf',
           norway:'oil_norway_liquids',
           oil:'oil_crude',oil_flows:'oil_imports',gas:'gas_us',wasde:'ag_corn_stocks',crop_progress:'ag_corn_harvest',
           cereobs:'ag_fr_corn_harvest',coffee:'ag_coffee_br_production',cocoa:'ag_cocoa_stocks',gie:'gas_eu',gie_fr:'gas_fr',alsi:'lng_eu_inventory',
           alsi_fr:'lng_fr_inventory',metals:'metal_copper'}[id];
-        const hasValue = Boolean(sample && byId[sample]) || (id === 'news' && (snapshot.stories || []).length > 0);
+        const hasValue = Boolean(byId[sample || id]) || (id === 'news' && (snapshot.stories || []).length > 0);
         const status = source.status === 'ok' ? period(source.as_of || '') +
           (byId[sample] && stale(byId[sample]) ? ' · archive' : '') :
           source.status === 'needs_key' ? 'clé requise' : source.status === 'needs_licence' ? 'flux sous licence non connecté' :
@@ -172,22 +185,25 @@
     ].map(choice=>({...choice,url:'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(choice.symbol),
       restricted:['ICEENDEX:TFM1!','NYMEX:JKM1!','LME:CA1!','LME:AH1!','CBOT:ZW1!','CBOT:ZC1!','ICEUS:KC1!','ICEUS:CC1!'].includes(choice.symbol)}));
     let marketGroup = 'energy';
+    // No third-party script runs in the document holding the scenario inputs.
+    const widgetCallbacks=new WeakMap();
+    window.addEventListener('message',event=>{
+      if(event.data==='widget-unavailable'&&event.source)widgetCallbacks.get(event.source)?.();
+    });
     function embed(container, scriptUrl, config, fallback) {
       container.replaceChildren();
-      const frame = line('', 'div', 'tradingview-widget-container');
-      frame.append(line('', 'div', 'tradingview-widget-container__widget'));
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = scriptUrl;
-      if (fallback) {
-        let failed = false;
-        const fail = () => {if (!failed && container.contains(frame)) {failed = true; fallback();}};
-        script.addEventListener('error', fail, {once:true});
-        setTimeout(() => {if (!frame.querySelector('iframe')) fail();}, 18000);
-      }
-      script.textContent = JSON.stringify(config);
-      frame.append(script);
+      const frame=line('','iframe','tradingview-widget-container');
+      frame.title='TradingView · '+(config.symbol||'graphique');
+      frame.sandbox='allow-scripts allow-popups allow-popups-to-escape-sandbox';
+      frame.referrerPolicy='no-referrer';
+      const cfg=JSON.stringify(config).replaceAll('<','\\u003c');
+      const end='</scr'+'ipt>';
+      frame.srcdoc='<!doctype html><meta charset="utf-8"><style>html,body,div{margin:0;height:100%;width:100%;background:transparent}</style>'+
+        '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>'+
+        '<script>function fail(){parent.postMessage("widget-unavailable","*")}setTimeout(function(){if(!document.querySelector("iframe"))fail()},18000)'+end+
+        '<script async onerror="fail()" src="'+scriptUrl+'">'+cfg+end+'</div>';
       container.append(frame);
+      if(fallback)widgetCallbacks.set(frame.contentWindow,()=>{if(container.contains(frame))fallback();});
     }
     function renderLive() {
       const box = document.getElementById('live-strip');box.replaceChildren();
@@ -257,7 +273,7 @@
       embed(document.getElementById('market-chart'),
         'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js',
         {autosize:true,symbol:choice.symbol,interval:'60',timezone:'Europe/Paris',
-         theme:'dark',style:'1',locale:'fr',allow_symbol_change:true,
+         theme:'dark',style:'1',locale:'fr',allow_symbol_change:false,
          hide_top_toolbar:false,support_host:'https://www.tradingview.com'}, () => {
           const box=document.getElementById('market-chart');
           box.replaceChildren(line('Le graphique intégré n’est pas disponible pour '+choice.name+'. Le lien fournisseur reste accessible ; aucun autre instrument n’est substitué.','p','empty'));
@@ -311,7 +327,7 @@
         const item=byId[id],row=line('','div','quote-row');
         row.append(line({price_brent:'Brent Europe',price_wti:'WTI Cushing',price_henry:'Henry Hub'}[id],'strong'),
           line(item?number(item.value,2)+' '+item.unit:'Publication en attente','span','quote-value'),
-          line(item?'EIA · '+period(item.as_of)+(stale(item)?' · archive':''):'Source officielle indisponible','small','quote-note'));
+          line(item?item.source+' · '+period(item.as_of)+(stale(item)?' · archive':''):'Source officielle indisponible','small','quote-note'));
         box.append(row);
       }
       const ttf=byId.price_ttf;
@@ -805,7 +821,7 @@
       const box = document.getElementById('metrics');
       box.replaceChildren();
       const preferred = selectedSector === 'oil' ? ['oil_crude','oil_cushing','oil_gasoline',
-        'oil_refinery','oil_imports','oil_exports','oil_norway_liquids'] :
+        'oil_refinery','oil_utilization','oil_gasoline_supplied','oil_imports','oil_exports','oil_norway_liquids'] :
         selectedSector === 'gas' ? ['gas_fr','gas_fr_twh','gas_fr_net','lng_fr_sendout',
           'gas_eu','lng_fr_inventory','gas_us'] :
         selectedSector === 'agri' ? (agriFocus==='fr'?['ag_fr_corn_harvest','ag_fr_corn_condition','ag_fr_wheat_sown','ag_fr_wheat_harvest']:
@@ -977,7 +993,7 @@
 
     function renderMarketPowerPulse() {
       const fr=powerPrices?.series?.fr||[],now=Date.now();
-      const active=[...fr].reverse().find(p=>Date.parse(p.at)<=now&&Date.parse(p.at)>=now-3600000);
+      const active=math.activeDelivery(fr,now);
       const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',
         month:'2-digit',day:'2-digit'});
       const day=at=>{const parts=Object.fromEntries(formatter.formatToParts(new Date(at))
@@ -1059,8 +1075,7 @@
         return parts.year+'-'+parts.month+'-'+parts.day;};
       const today = localDay(Date.now());
       const tomorrow = localDay(Date.parse(today+'T12:00:00Z')+86400000);
-      const latestFor = (items, now) => [...items].reverse().find(p => Date.parse(p.at)<=now &&
-        Date.parse(p.at)>=now-3600000);
+      const latestFor = math.activeDelivery;
       const now = Date.now(), current = latestFor(fr,now);
       const counterpart = current && de.find(p => Date.parse(p.at)===Date.parse(current.at));
       const delivery = fr.filter(p => localDay(p.at)===tomorrow);
@@ -1104,7 +1119,7 @@
           number(current.value-counterpart.value,2)+' €/MWh':'Créneau non reçu',
           current&&counterpart?'Même livraison · positif = France plus chère':'Dernière synchronisation à relancer'],
         [nextPublished?'Demain · point haut':'Aujourd’hui · point haut',shownPeak?number(shownPeak.value,2)+' €/MWh':'Non publié',
-          shownPeak?parisTime(shownPeak.at)+' · '+shownDay.filter(p=>p.value<0).length*interval+' min négatives':'Source indisponible']
+          shownPeak?parisTime(shownPeak.at)+' · '+summary(shownDay).negativeMinutes+' min négatives':'Source indisponible']
       ]) {
         const card=line('','article');card.append(line(title,'small'),line(value,'strong'),line(detail,'span'));cards.append(card);
       }
@@ -1296,17 +1311,18 @@
           }
           return [...byTime.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
         };
-        const series={...powerPrices.series},licences={...powerPrices.licence};let franceVerified=false;
+        const series={...powerPrices.series},licences={...powerPrices.licence}, zoneChecked={...powerPrices.zone_checked};let franceVerified=false;
         for(const result of results){if(result.status!=='fulfilled')continue;const item=result.value;
           series[item.key]=merge(series[item.key],item.points);licences[item.key]=item.licence;
+          zoneChecked[item.key]=new Date().toISOString();
           if(item.key==='fr')franceVerified=true;
         }
-        powerPrices={...powerPrices,series,licence:licences,...(franceVerified?{live_checked_at:new Date().toISOString()}:{})};
+        powerPrices={...powerPrices,series,zone_checked:zoneChecked,licence:licences,...(franceVerified?{live_checked_at:new Date().toISOString()}:{})};
         if(!franceVerified)throw new Error('France indisponible ; autres marchés et archives conservés');
-        renderPowerPrices();
+        refreshVisiblePrice();
       } catch(error) {
         console.warn('API prix directe indisponible, archive conservée :',error);
-        renderPowerPrices();
+        refreshVisiblePrice();
         status.textContent += ' · accès direct indisponible';
         status.className='badge warn';
       } finally {priceFetchBusy=false;}
@@ -1343,12 +1359,11 @@
         if(points.length<12||Date.now()-Date.parse(latest.at)>3*3600000||
           !['eolien','solaire','gaz','ech_physiques'].every(k=>Number.isFinite(latest[k])))
           throw new Error('RTE : relevés incomplets ou trop anciens');
-        const byTime=new Map((powerHistory.points||[]).map(p=>[Date.parse(p.at),p]));
+        if(Date.parse(latest.at)<Date.parse(snapshot.sources?.rte_power?.as_of))throw new Error('RTE plus ancien');
+        const byTime=new Map((powerHistory.points||[]).map(p=>[Math.floor(Date.parse(p.at)/3600000),p]));
         for(const row of points){
-          const stamp=Date.parse(row.at),hour=Math.floor(stamp/3600000)*3600000;
-          const older=[...byTime.keys()].find(t=>Math.floor(t/3600000)*3600000===hour);
-          if(older!==undefined&&older<stamp)byTime.delete(older);
-          if(older===undefined||older<=stamp)byTime.set(stamp,row);
+          const stamp=Date.parse(row.at),hour=Math.floor(stamp/3600000);
+          if(!byTime.has(hour)||Date.parse(byTime.get(hour).at)<=stamp)byTime.set(hour,row);
         }
         const cutoff=Date.now()-365*86400000;
         const historic=[...byTime.values()].filter(p=>Date.parse(p.at)>=cutoff)
@@ -1360,14 +1375,18 @@
           url:'https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/',direct:true};
         const values={power_load:['Demande France',latest.load],power_gaz:['Gaz électrique',latest.gaz],power_nucleaire:['Nucléaire',latest.nucleaire],
           power_eolien:['Éolien',latest.eolien],power_solaire:['Solaire',latest.solaire],
+          power_hydraulique:['Hydraulique',latest.hydraulique],power_bioenergies:['Bioénergies',latest.bioenergies],
+          power_carbon:['Intensité CO₂ estimée',latest.taux_co2],
           power_exchange:['Solde des échanges physiques',latest.ech_physiques],
           power_residual:['Demande résiduelle indicative',latest.load-latest.eolien-latest.solaire],
           power_load_gap:['Écart à prévision de demande J',latest.load-latest.prevision_j]};
         for(const [id,[label,value]] of Object.entries(values)){
           delete byId[id];
-          if(Number.isFinite(value))byId[id]={id,sector:'power',label,value,unit:'MW',
-            as_of:latest.at.slice(0,10),source:'RTE éCO2mix',comparison:'observé'};
+          if(Number.isFinite(value))byId[id]={id,sector:'power',label,value,unit:id==='power_carbon'?'g/kWh':'MW',
+            observed_at:latest.at,as_of:latest.at.slice(0,10),source:'RTE éCO2mix',comparison:'observé',
+            source_key:'rte_power',url:snapshot.sources.rte_power.url};
         }
+        snapshot.metrics=metrics=Object.values(byId);
         refreshPanels();
       } catch(error) {console.warn('RTE direct indisponible, archive conservée :',error);}
       finally {rteFetchBusy=false;}
@@ -1524,71 +1543,96 @@
       selectedSector = button.dataset.sector;
       renderSector();
     }));
-    function refreshPanels() {
-      for (const id of ['source-status','watch-list','agenda','mini-grid','stories',
-                         'signals','metrics','power-grid','power-mix','power-forecast'])
-        document.getElementById(id).replaceChildren();
-      document.getElementById('release-list').replaceChildren(line('Dernières publications vérifiées','h3'));
-      document.getElementById('market-updated').textContent='Collecte : '+parisTime(snapshot.generated_at);
-      const curve = document.getElementById('power-curve');
-      curve.replaceChildren(line('Collecte RTE en attente.','span'));
-      for (const fn of [renderStatus,renderWatch,renderAgenda,renderMini,renderReleases,
-                        renderStories,renderSector,renderPower,renderPowerHistory,renderPowerPrices,renderGasPrices,renderMarketBrief]) {
-        try { fn(); } catch (error) { console.error('Panneau indisponible :', fn.name, error); }
+    const scenarios=window.DeskScenarios.create();
+    const desk=window.DeskView.create({
+      get:()=>({snapshot,prices:powerPrices,byId,notice}),switchPage,stale,safeLink,
+      scenario:id=>{switchPage('scenarios');scenarios.open(id);},refresh:()=>refreshSnapshot(true)
+    });
+    function visible(id){return !document.getElementById(id).hidden;}
+    function refreshVisiblePrice(){
+      if(visible('power'))renderPowerPrices();
+      if(visible('markets'))renderMarketPowerPulse();
+      if(visible('desk'))desk.render();
+    }
+    function refreshPanels(){
+      // Hidden pages do not create charts or issue third-party requests.
+      if(visible('desk'))return desk.render();
+      if(visible('scenarios'))return;
+      let jobs;
+      if(visible('markets')){
+        for(const id of ['watch-list','agenda','mini-grid'])document.getElementById(id).replaceChildren();
+        document.getElementById('release-list').replaceChildren(line('Dernières publications vérifiées','h3'));
+        document.getElementById('market-updated').textContent='Collecte · '+parisTime(snapshot.generated_at);
+        jobs=[renderWatch,renderAgenda,renderMini,renderReleases,renderGasPrices,renderMarketBrief,renderMarketPowerPulse];
+        if(marketChartMode==='history')jobs.push(renderMarketHistory);
+      }else if(visible('physical')){
+        for(const id of ['source-status','stories','signals','metrics'])document.getElementById(id).replaceChildren();
+        jobs=[renderStatus,renderStories,renderSector];
+      }else{
+        for(const id of ['power-grid','power-mix','power-forecast'])document.getElementById(id).replaceChildren();
+        document.getElementById('power-curve').replaceChildren(line('Collecte RTE en attente.','span'));
+        jobs=[renderPower,renderPowerHistory,renderPowerPrices];
+      }
+      for(const fn of jobs){
+        try{fn();}catch(error){console.error('Panneau indisponible',fn.name,error);}
       }
     }
-    renderLive();
-    renderQuotes();
     refreshPanels();
-    async function refreshSnapshot() {
-      const button = document.getElementById('refresh-data');
-      button.disabled = true; button.textContent = 'Synchronisation…';
-      try {
-        const url = 'https://raw.githubusercontent.com/TheoTaillandier/Test2/main/data/snapshot.json?t=' + Date.now();
-        const response = await fetch(url, {cache:'no-store'});
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const next = await response.json();
-        if (!next.generated_at || !Array.isArray(next.metrics) || !next.history) {
-          throw new Error('Instantané incomplet');
-        }
-        const newer=Date.parse(next.generated_at)>Date.parse(snapshot.generated_at||0);
+    const repoData='https://raw.githubusercontent.com/TheoTaillandier/Commodity-Dashboard/main/data/';
+    let syncing;
+    async function readArchive(name,force){
+      const response=await fetch(repoData+name+'.json',{cache:force?'reload':'no-cache',
+        credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      if(Number(response.headers.get('content-length'))>20000000)throw new Error('Archive volumineuse');
+      return response.json();
+    }
+    function refreshSnapshot(force=false){
+      if(syncing)return syncing;
+      syncing=sync(force===true).finally(()=>{syncing=null;});
+      return syncing;
+    }
+    async function sync(force){
+      const button=document.getElementById('refresh-data');
+      button.disabled=true;button.textContent='Synchronisation…';
+      try{
+        const next=await readArchive('snapshot',force);
+        const merged=math.mergeSnapshot(snapshot,next);
+        const newer=merged!==snapshot;
         if(newer){
-          const liveSource=snapshot.sources?.rte_power?.direct&&snapshot.sources.rte_power;
-          const livePoints=liveSource&&snapshot.history?.power_fr;
-          const liveMetrics=liveSource&&Object.fromEntries(Object.entries(byId)
-            .filter(([id])=>id.startsWith('power_')));
-          snapshot=next;metrics=next.metrics;
-          byId=Object.fromEntries(metrics.map(item=>[item.id,item]));
-          if(liveSource&&Date.parse(liveSource.checked_at)>Date.parse(next.generated_at)){
-            snapshot.history.power_fr=livePoints;
-            snapshot.sources.rte_power=liveSource;
-            Object.assign(byId,liveMetrics);
+          if(snapshot.sources.rte_power?.direct&&Date.parse(snapshot.sources.rte_power.as_of)>
+              Date.parse(merged.sources.rte_power?.as_of||0)){
+            const rte=m=>m.sector==='power'&&!m.id.startsWith('power_forecast_');
+            merged.history.power_fr=snapshot.history.power_fr;
+            merged.sources.rte_power=snapshot.sources.rte_power;
+            merged.metrics=[...merged.metrics.filter(m=>!rte(m)),...snapshot.metrics.filter(rte)];
           }
+          snapshot=merged;metrics=merged.metrics;byId=Object.fromEntries(metrics.map(m=>[m.id,m]));
         }
-        try {
-          const powerResponse = await fetch('https://raw.githubusercontent.com/TheoTaillandier/Test2/main/data/power_fr.json?t=' + Date.now(), {cache:'no-store'});
-          if (powerResponse.ok) {
-            const power = await powerResponse.json();
-            if (power.schema === 1 && Array.isArray(power.points) && power.points.length &&
-                Date.parse(power.last_at) >= Date.parse(powerHistory.last_at || 0)) powerHistory = power;
-          }
-        } catch (error) { console.warn('Historique Power non synchronisé :', error); }
-        try {
-          const priceResponse = await fetch('https://raw.githubusercontent.com/TheoTaillandier/Test2/main/data/power_prices.json?t=' + Date.now(), {cache:'no-store'});
-          if (priceResponse.ok) {
-            const prices = await priceResponse.json();
-            if (prices.schema===1&&Array.isArray(prices.series?.fr)&&
-                Date.parse(prices.generated_at)>=Date.parse(powerPrices.generated_at||0)) {
-              powerPrices=window.CockpitPowerMetrics.mergePriceArchive(prices,powerPrices);
-            }
-          }
-        } catch (error) { console.warn('Prix Power non synchronisés :', error); }
+        let incomplete=false;
+        if(newer||force){
+          const files=await Promise.allSettled(['power_fr','power_prices'].map(name=>readArchive(name,force)));
+          const history=files[0].value,prices=files[1].value;
+          if(history?.schema===1 && Array.isArray(history.points)&&history.points.length&&
+             history.points.every(p=>Number.isFinite(Date.parse(p.at))&&p.load>=5000&&p.load<=120000)&&
+             Date.parse(history.last_at)>=Date.parse(powerHistory.last_at||0))powerHistory=history;
+          else incomplete=true;
+          if(prices?.schema===1 && prices.unit==='EUR/MWh'&&Array.isArray(prices.series?.fr)&&
+             Object.entries(prices.series).every(([k,r])=>Array.isArray(r)&&(!r.length||
+               (prices.licence?.[k]?.includes('CC BY 4.0')&&r.every(p=>Number.isFinite(p.value)&&
+               Math.abs(p.value)<=5000&&Date.parse(p.at)<Date.now()+3*86400000))))&&
+             Date.parse(prices.generated_at)>=Date.parse(powerPrices.generated_at||0)){
+            powerPrices=powerAPI.mergePriceArchive(prices,powerPrices);
+          }else incomplete=true;
+        }
+        notice=incomplete?'Synchronisation partielle · repli Power':newer?'Collecte synchronisée':'Aucune collecte plus récente';
+      }catch(error){
+        notice='Synchronisation indisponible · copie locale';
+        console.warn('Copie datée conservée',error.name);
+      }finally{
+        button.disabled=false;button.textContent=notice+' ↻';
         refreshPanels();
-        button.textContent = newer ? 'Données synchronisées' : 'Données déjà à jour';
-      } catch (error) {
-        button.textContent = 'Hors connexion · instantané daté';
-        console.warn('Synchronisation impossible :', error);
-      } finally { button.disabled = false; }
+      }
     }
     document.getElementById('refresh-data').addEventListener('click', refreshSnapshot);
     document.getElementById('market-refresh').addEventListener('click',async()=>{
@@ -1597,6 +1641,8 @@
       finally{button.disabled=false;button.textContent='Rafraîchir ↻';}
     });
     window.addEventListener('resize',()=>{
+      if(visible('desk'))desk.resize();
+      if(visible('scenarios'))scenarios.resize();
       if(!document.getElementById('physical').hidden)renderTrend();
       if(marketChartMode==='history'&&!document.getElementById('markets').hidden)renderMarketHistory();
       if(!document.getElementById('power').hidden)renderPowerSeasonal();
@@ -1607,14 +1653,13 @@
       try {await refreshSnapshot();await Promise.all([refreshPowerDirect(true),refreshRteDirect(true)]);}
       finally {button.disabled=false;button.textContent='Rafraîchir ↻';}
     });
-    refreshSnapshot().then(()=>refreshPowerDirect());
+    refreshSnapshot();
     let lastDeliverySlot=Math.floor(Date.now()/900000);
     setInterval(()=>{const slot=Math.floor(Date.now()/900000);
       if(slot===lastDeliverySlot)return;
       lastDeliverySlot=slot;
-      if(!document.getElementById('power').hidden)renderPowerPrices();
-      else renderMarketPowerPulse();},60000);
-    setInterval(()=>{if(!document.hidden)refreshPowerDirect();},1800000);
+      refreshVisiblePrice();},60000);
+    setInterval(()=>{if(!document.hidden&&visible('power'))refreshPowerDirect();},1800000);
     setInterval(()=>{if(!document.hidden&&!document.getElementById('power').hidden)refreshRteDirect();},900000);
   
     function setMarketMode(mode) {
@@ -1658,9 +1703,16 @@
       day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).format(new Date())+' · Paris';}
     updateClock();setInterval(updateClock,60000);
     document.getElementById('export-data').addEventListener('click',()=>{
-      const fields=['id','label','value','unit','change','comparison','as_of','source','url'];
-      const quote=value=>'"'+String(value??'').replaceAll('"','""')+'"';
-      const csv='\uFEFF'+[fields,...metrics.map(item=>fields.map(key=>item[key]))].map(row=>row.map(quote).join(';')).join('\r\n');
+      const fields=['id','label','value','unit','change','comparison','as_of','observed_at','source','url','status','checked_at','published'];
+      const quote=value=>{
+        if(typeof value==='string'&&/^\s*[=+@-]/.test(value))value="'"+value;
+        return '"'+String(value??'').replaceAll('"','""')+'"';
+      };
+      const rows=metrics.map(item=>{
+        const src=snapshot.sources[item.source_key||math.sourceFor(item.id)]||{};
+        return fields.map(key=>item[key]??src[key]??'');
+      });
+      const csv='\uFEFF'+[fields,...rows].map(row=>row.map(quote).join(';')).join('\r\n');
       const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),link=line('','a');
       link.href=url;link.download='commodity-cockpit-'+parisDay()+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     });

@@ -30,6 +30,10 @@ from zoneinfo import ZoneInfo
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts import eia
+
 SNAPSHOT = ROOT / "data" / "snapshot.json"
 POWER_HISTORY = ROOT / "data" / "power_fr.json"
 POWER_PRICES = ROOT / "data" / "power_prices.json"
@@ -103,12 +107,30 @@ def fetch_power_url(url: str) -> bytes:
 
 
 def fetch(url: str, headers: dict[str, str] | None = None) -> bytes:
-    req = Request(url, headers={"User-Agent": "CommodityCockpit/1.0 (personal research)", **(headers or {})})
-    with urlopen(req, timeout=36) as response:
-        data = response.read(5_000_000)
-        if not data or len(data) >= 5_000_000:
-            raise ValueError("response empty or unexpectedly large")
-        return data
+    """Bound retries for transient GET failures. Do not retry denied access."""
+    req = Request(url, headers={"User-Agent": "CommodityCockpit/2.0 (personal research)", **(headers or {})})
+    for attempt in range(3):
+        wait = 2 ** attempt
+        try:
+            with urlopen(req, timeout=20) as response:
+                data = response.read(5_000_000)
+                if not data or len(data) >= 5_000_000:
+                    raise ValueError("response empty or unexpectedly large")
+                return data
+        except HTTPError as exc:
+            if attempt == 2 or exc.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            if exc.code == 429 and "api.energy-charts.info" in url:
+                raise  # Shared provider lock and cooldown in fetch_power_url.
+            hint = (exc.headers or {}).get("Retry-After")
+            if hint:
+                if not hint.isdigit() or int(hint) > 20:
+                    raise  # defer to next run, never retry before a long embargo
+                wait = max(wait, int(hint))
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
+        sleep(wait)
 
 
 def metric(id: str, sector: str, label: str, value: float, unit: str,
@@ -184,8 +206,10 @@ def parse_rte_power(raw: bytes, now: datetime) -> dict:
     latest = points[-1]
     as_of = latest["at"][:10]
     time_label = "Observation " + latest["at"] + " UTC"
+    previous_hour = next((p for p in points if datetime.fromisoformat(p["at"]) ==
+                          datetime.fromisoformat(latest["at"]) - timedelta(hours=1)), None)
     values = [metric("power_load", "power", "Demande France", latest["load"], "MW",
-                     latest["load"] - points[-5]["load"] if len(points) >= 5 else None,
+                     latest["load"] - previous_hour["load"] if previous_hour else None,
                      "vs ~1 h", as_of, "RTE éCO2mix", RTE_REPORT_URL, time_label)]
     if "prevision_j" in latest and 5000 <= latest["prevision_j"] <= 120000:
         values.append(metric("power_load_gap", "power", "Écart à prévision de demande J",
@@ -215,6 +239,8 @@ def parse_rte_power(raw: bytes, now: datetime) -> dict:
                              latest["taux_co2"], "g/kWh", None,
                              "production française", as_of,
                              "RTE éCO2mix", RTE_REPORT_URL, time_label))
+    for item in values:
+        item["observed_at"] = latest["at"]
     return {"metrics": values, "points": points[-96:], "historic_points": points,
             "as_of": latest["at"],
             "url": RTE_REPORT_URL}
@@ -334,35 +360,29 @@ def parse_power_daily(raw: bytes, start: date, end: date) -> dict:
     stamps, prices = data.get("unix_seconds"), data.get("price")
     if not isinstance(stamps, list) or not isinstance(prices, list) or len(stamps) != len(prices):
         raise ValueError("Historical power arrays invalid")
-    by_stamp = {stamp: measured(value) for stamp, value in zip(stamps, prices)
-                if isinstance(stamp, int)}
-    ordered = sorted(by_stamp)
-    steps = [b - a for a, b in zip(ordered, ordered[1:]) if 0 < b - a <= 3600]
-    if not steps:
-        raise ValueError("Historical power delivery intervals missing")
-    # Missing observations never get the whole gap attributed to one price.
-    default_step = sorted(steps)[len(steps) // 2]
     days = {}
-    for i, stamp in enumerate(ordered):
-        value = by_stamp[stamp]
+    for stamp, raw_value in zip(stamps, prices):
+        if type(stamp) is not int:
+            continue
         day = datetime.fromtimestamp(stamp, PARIS).date()
-        if value is None or not -5000 <= value <= 5000 or not start <= day <= end:
+        if not start <= day <= end:
             continue
-        nearby = [ordered[j + 1] - ordered[j] for j in range(max(0, i - 1), min(len(ordered) - 1, i + 2))
-                  if 0 < ordered[j + 1] - ordered[j] <= 3600]
-        step = sorted(nearby)[len(nearby) // 2] if nearby else default_step
-        duration = min(ordered[i + 1] - stamp, step) if i + 1 < len(ordered) else step
-        if duration <= 0:
-            continue
-        total, seconds = days.get(day, (0.0, 0))
-        days[day] = (total + value * duration, seconds + duration)
+        value = measured(raw_value)
+        series = days.setdefault(day, {})
+        if stamp in series and series[stamp] != value:
+            raise ValueError("Conflicting prices at the same delivery time")
+        series[stamp] = value
     points = []
-    for day, (total, seconds) in sorted(days.items()):
-        midnight = datetime.combine(day, time.min, PARIS).astimezone(timezone.utc)
-        following = datetime.combine(day + timedelta(days=1), time.min, PARIS).astimezone(timezone.utc)
-        expected = int((following - midnight).total_seconds())
-        if expected * .99 <= seconds <= expected:
-            points.append({"date": day.isoformat(), "value": round(total / seconds, 2)})
+    for day, series in sorted(days.items()):
+        midnight = int(datetime.combine(day, time.min, PARIS).timestamp())
+        following = int(datetime.combine(day + timedelta(days=1), time.min, PARIS).timestamp())
+        expected = following - midnight
+        step, remainder = divmod(expected, len(series))
+        if (remainder or step not in (900, 1800, 3600)
+                or sorted(series) != list(range(midnight, following, step))
+                or any(v is None or abs(v) > 5000 for v in series.values())):
+            continue
+        points.append({"date": day.isoformat(), "value": round(math.fsum(series.values()) / len(series), 2)})
     if not points:
         raise ValueError("No complete historical power delivery day")
     return {"points": points, "licence": licence}
@@ -1081,6 +1101,8 @@ def parse_gie(raw: bytes, region: str = "eu") -> dict:
     if not 0 <= percent <= 100 or not 0 <= stock <= 1600:
         raise ValueError("GIE storage unit or percent invalid")
     previous = rows[1] if len(rows) > 1 and rows[1]["gasDayStart"] != current["gasDayStart"] else None
+    if previous and date.fromisoformat(previous["gasDayStart"]) != date.fromisoformat(current["gasDayStart"]) - timedelta(days=1):
+        previous = None
     percent_change = percent - float(previous["full"]) if previous and previous.get("full") is not None else None
     stock_change = stock - float(previous["gasInStorage"]) if previous and previous.get("gasInStorage") is not None else None
     flag = "Estimé par les opérateurs" if current.get("status") == "E" else "Déclaré par les opérateurs"
@@ -1151,6 +1173,8 @@ def parse_alsi(raw: bytes, region: str, today: date | None = None) -> dict:
     if not 0 <= inventory <= 50000 or not 0 <= sendout <= 30000:
         raise ValueError("ALSI inventory or send-out out of bounds")
     previous = next((row for row in complete[1:] if row["gasDayStart"] != current["gasDayStart"]), None)
+    if previous and date.fromisoformat(previous["gasDayStart"]) != observed - timedelta(days=1):
+        previous = None
     old_inventory = alsi_inventory(previous) if previous else None
     old_sendout = measured(previous.get("sendOut")) if previous else None
     flag = "Estimé par les opérateurs" if current.get("status") == "E" else "Déclaré par les opérateurs"
@@ -1170,7 +1194,7 @@ def parse_alsi(raw: bytes, region: str, today: date | None = None) -> dict:
 
 
 def verified_calendar(today: date) -> list[dict]:
-    """2026 US agency schedule, including the published holiday exceptions."""
+    """2026–27 EIA schedule, USDA dates through 2026, including the published holiday exceptions."""
     eastern = ZoneInfo("America/New_York")
     rows = []
     def add(day: date, hour: int, minute: int, label: str, context: str, url: str,
@@ -1180,20 +1204,25 @@ def verified_calendar(today: date) -> list[dict]:
                      "url": url, "day_only": day_only})
 
     first = max(date(2026, 9, 25), today)
-    last = date(2026, 12, 31)
+    last = min(date(2027, 12, 31), today + timedelta(days=110))
     if first > last:
         return []
     oil_exceptions = {date(2026, 10, 14): (date(2026, 10, 15), 12),
                       date(2026, 11, 11): (date(2026, 11, 12), 12)}
     gas_exceptions = {date(2026, 11, 12): (date(2026, 11, 13), 10),
                       date(2026, 11, 26): (date(2026, 11, 25), 12)}
-    day = first
+    for month, d in ((1,21), (2,18), (6,3), (7,8), (9,9), (10,14)):
+        release = date(2027, month, d)
+        oil_exceptions[release - timedelta(days=1)] = (release, 12)
+    for d in (10,24):
+        gas_exceptions[date(2027,11,d+1)] = (date(2027,11,d), 12)
+    day = first - timedelta(days=1)
     while day <= last:
-        if day.weekday() == 0 and day <= date(2026, 11, 30):
+        if day.weekday() == 0 and today <= day <= date(2026, 11, 30):
             release = day + timedelta(days=1) if day == date(2026,10,12) else day
             add(release,16,0,'USDA · Crop Progress','État et avancement des cultures US',
                 'https://www.nass.usda.gov/Publications/Reports_by_Release_Day/index.php')
-        if day.weekday() == 4 and day <= date(2026,11,27):
+        if day.weekday() == 4 and today <= day <= date(2026,11,27):
             add(day,0,0,'Céré’Obs · publication habituelle','Cultures françaises · date à confirmer, hors pause hivernale',
                 'https://cereobs.franceagrimer.fr/',day_only=True)
         if day.weekday() == 2:  # Wednesday
@@ -1241,6 +1270,8 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
         result = results.get(key)
         if isinstance(result, Exception):
             old = sources.get(key, {})
+            if old.get("status") == "ok" and old.get("checked_at"):
+                old = dict(old, last_success_at=old["checked_at"])
             sources[key] = {**old, "status": "error", "checked_at": now.isoformat(),
                             "message": "Dernière donnée conservée ; source indisponible."}
             continue
@@ -1266,6 +1297,14 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
                 values.pop("power_forecast_" + key[-2:], None)
             continue
         old_period = sources.get(key, {}).get("as_of")
+        if any(measured(it.get("value")) is None or
+               (it.get("change") is not None and measured(it["change"]) is None) or
+               (not it["id"].startswith("power_forecast_") and
+                it.get("as_of", "9999")[:10] > now.astimezone(PARIS).date().isoformat())
+               for it in result.get("metrics", [])):
+            sources[key] = {**sources.get(key, {}), "status": "error", "checked_at": now.isoformat(),
+                            "message": "Date ou nombre non valide. Dernière observation conservée."}
+            continue
         new_period = result.get("as_of")
         if old_period and new_period and len(old_period) == len(new_period) and new_period < old_period:
             sources[key] = {**sources[key], "status": "error", "checked_at": now.isoformat(),
@@ -1279,12 +1318,20 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
             sources[key]["provenance"] = result["provenance"]
         if result.get("licence"):
             sources[key]["licence"] = result["licence"]
+        sources[key]["last_success_at"] = now.isoformat()
+        if key == "rte_power":
+            # Never mix stale components into the latest mix.
+            values = {k: v for k, v in values.items() if not k.startswith("power_") or k.startswith("power_forecast_")}
         for item in result.get("metrics", []):
-            values[item["id"]] = item
+            if item["as_of"] >= values.get(item["id"], {}).get("as_of", ""):
+                values[item["id"]] = dict(item, source_key=key)
+        since = comparison_start(now.date()).isoformat()
         if key == "oil_history":
-            history["oil_crude"] = result["points"]
+            history["oil_crude"] = eia.merge(history.get("oil_crude", []), result["points"], since)
         if key == "oil_price_history":
-            history["oil_prices"] = result["series"]
+            for leg, series in result["series"].items():
+                archive = history.setdefault("oil_prices", {})
+                archive[leg] = eia.merge(archive.get(leg, []), series, since)
         if key in ("power_seasonal", "ttf_monthly"):
             history["power_prices_daily" if key == "power_seasonal" else "ttf_monthly"] = result["points"]
         if key == "ttf_ngp":
@@ -1292,8 +1339,8 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
                         if p["date"] >= comparison_start(now.astimezone(PARIS).date()).isoformat()}
             history["ttf_daily"] = sorted(combined.values(), key=lambda p: p["date"])
         if key in ("gie", "gie_fr", "alsi", "alsi_fr") and result.get("points"):
-            history[{"gie": "gas_eu", "gie_fr": "gas_fr",
-                     "alsi": "lng_eu_sendout", "alsi_fr": "lng_fr_sendout"}[key]] = result["points"]
+            group = {"gie": "gas_eu", "gie_fr": "gas_fr", "alsi": "lng_eu_sendout", "alsi_fr": "lng_fr_sendout"}[key]
+            history[group] = eia.merge(history.get(group, []), result["points"], since)
         if key == "rte_power":
             history["power_fr"] = result["points"]
         if key == "news":
@@ -1310,9 +1357,20 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
                                       "Production annuelle estimée ; 2024 : 72,8 Mt. Pas un stock LME")
     sources["metals"] = {"status": "structural", "as_of": "2025", "url":
                            "https://www.lme.com/Market-data/Reports-and-data/Warehouse-and-stocks-reports"}
-    return {"schema": 3, "generated_at": now.isoformat(), "sources": sources,
+    snapshot = {"schema": 3, "generated_at": now.isoformat(), "sources": sources,
             "metrics": list(values.values()), "history": history, "stories": stories,
             "calendar": verified_calendar(now.date())}
+    for key in eia.SPECS:
+        response = results.get(key)
+        if response is None:
+            continue
+        old = sources.get(key, {})
+        if isinstance(response, Exception) or response["as_of"] < old.get("as_of", ""):
+            sources[key] = {**old, "url": eia.url(key), "checked_at": now.isoformat(), "status": "error",
+                            "message": "Classeur indisponible ou ancien. Observation antérieure conservée."}
+            continue
+        eia.apply(snapshot, key, response, now.isoformat())
+    return snapshot
 
 
 def save_snapshot(snapshot: dict) -> None:
@@ -1331,15 +1389,26 @@ def eex_ngp_enabled() -> bool:
     return os.environ.get("EEX_NGP_REDISTRIBUTION_ALLOWED", "").strip().lower() == "true"
 
 
+def due_eia(key, previous, now):
+    src = previous.get("sources", {}).get(key, {})
+    if src.get("status") != "ok" or not src.get("as_of"):
+        return True
+    if key.startswith("price_"):
+        return now - datetime.fromisoformat(src["checked_at"]) >= timedelta(hours=6)
+    # Week ending Friday, usual next WPSR release the following Wednesday
+    # after the NEXT Friday. Recheck for revisions at least once per day.
+    return (now.date() >= date.fromisoformat(src["as_of"]) + timedelta(days=12)
+            or now - datetime.fromisoformat(src["checked_at"]) >= timedelta(days=1))
+
+
 def main() -> None:
     now = datetime.now(timezone.utc).replace(microsecond=0)
     previous = get_previous()
+    for retired in ("brent", "wti", "oil", "oil_flows"):
+        previous.get("sources", {}).pop(retired, None)
     from scripts.physical_sources import fetch_cereobs, fetch_coffee, fetch_cocoa
     tasks = {
-        "oil": lambda: parse_oil(fetch(OIL_URL)),
-        "oil_flows": lambda: parse_oil_flows(fetch(OIL_FLOW_URL)),
         "oil_history": lambda: parse_oil_history(fetch(OIL_HISTORY_URL), now.astimezone(PARIS).date()),
-        "oil_price_history": lambda: fetch_oil_price_history(now.date()),
         "power_seasonal": lambda: fetch_power_seasonal(previous, now),
         "ttf_monthly": lambda: fetch_ttf_monthly(now.astimezone(PARIS).date()),
         "gas": lambda: parse_gas(fetch(GAS_URL)),
@@ -1360,8 +1429,9 @@ def main() -> None:
             "status": "needs_licence", "checked_at": now.isoformat(),
             "url": "https://www.eex.com/en/market-data/licensing-policies",
             "message": "Cours spot sous licence non connecté ; aucun cours de substitution."}
-    tasks["brent"] = lambda: parse_eia_spot(fetch(EIA_OIL_SPOT_URL), "brent", now.date())
-    tasks["wti"] = lambda: parse_eia_spot(fetch(EIA_OIL_SPOT_URL), "wti", now.date())
+    for name in eia.SPECS:
+        if due_eia(name, previous, now):
+            tasks[name] = lambda key=name: eia.parse(fetch(eia.url(key)), key, now.date())
     tasks["henry"] = lambda: parse_eia_spot(fetch(EIA_GAS_SPOT_URL), "henry", now.date())
     tasks["rte_power"] = lambda: parse_rte_power(fetch_rte_history(), now)
     for zone in POWER_PRICE_ZONES:
@@ -1378,7 +1448,7 @@ def main() -> None:
         tasks["alsi"] = lambda: parse_alsi(fetch(ALSI_URL, {"x-key": gie_key}), "eu", now.date())
         tasks["alsi_fr"] = lambda: parse_alsi(fetch(ALSI_FR_URL, {"x-key": gie_key}), "fr", now.date())
     results = {}
-    with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         futures = {pool.submit(task): key for key, task in tasks.items()}
         for future in as_completed(futures):
             key = futures[future]
@@ -1387,23 +1457,33 @@ def main() -> None:
                 print(f"{key}: ok")
             except Exception as error:
                 results[key] = error
-                extra = ": " + str(error)[:100] if isinstance(error, ValueError) else ""
-                print(f"{key}: unavailable ({type(error).__name__}{extra})", file=sys.stderr)
+                print(f"{key}: unavailable ({type(error).__name__})", file=sys.stderr)
+    spot = [results.get(k) for k in ("price_brent", "price_wti")]
+    if any(isinstance(item, Exception) for item in spot):
+        try:
+            results["oil_price_history"] = fetch_oil_price_history(now.date())
+        except Exception as exc:
+            results["oil_price_history"] = exc
+    elif all(isinstance(item, dict) for item in spot):
+        results["oil_price_history"] = {"series": {}, "provenance": "EIA · RBRTE / RWTC",
+                                        "url": eia.url("price_brent"), "as_of": max(x["as_of"] for x in spot)}
     snapshot = build_snapshot(previous, results, now)
-    if not any(item.get("status") == "ok" for item in snapshot["sources"].values()):
+    accepted = {k: value for k, value in results.items()
+                if isinstance(value, dict) and snapshot["sources"].get(k, {}).get("status") == "ok"}
+    if not accepted:
         raise RuntimeError("No usable source: keeping published snapshot unchanged")
-    rte_result = results.get("rte_power")
+    rte_result = accepted.get("rte_power")
     if isinstance(rte_result, dict):
         try:
             previous_power = json.loads(POWER_HISTORY.read_text(encoding="utf-8")) if POWER_HISTORY.exists() else {}
             save_power_history(previous_power, rte_result, now)
         except (OSError, ValueError) as error:
-            print("RTE accumulated history unavailable: " + str(error)[:100], file=sys.stderr)
+            print("RTE accumulated history unavailable: " + type(error).__name__, file=sys.stderr)
     try:
         previous_prices = json.loads(POWER_PRICES.read_text(encoding="utf-8")) if POWER_PRICES.exists() else {}
-        save_power_prices(previous_prices, results, now)
+        save_power_prices(previous_prices, accepted, now)
     except (OSError, ValueError) as error:
-        print("Power prices unavailable: " + str(error)[:100], file=sys.stderr)
+        print("Power prices unavailable: " + type(error).__name__, file=sys.stderr)
     save_snapshot(snapshot)
     print("Metrics:", len(snapshot["metrics"]), "| official headlines:", len(snapshot["stories"]))
 

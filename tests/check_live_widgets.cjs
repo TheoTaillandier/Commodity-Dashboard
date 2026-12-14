@@ -10,7 +10,7 @@ const assert=require('node:assert/strict');
   const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url='http://127.0.0.1:'+server.address().port;
-  const browser=await chromium.launch({headless:true});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
   const reports=[];
   try{
     const page=await browser.newPage({viewport:{width:1440,height:1000}});
@@ -20,6 +20,7 @@ const assert=require('node:assert/strict');
       return permitted?route.continue():route.abort();
     });
     await page.goto(url,{waitUntil:'domcontentloaded'});
+      await page.locator('[data-page=markets]').click();
     const quoteReports=[];
     await page.waitForTimeout(12000);
     const quoteSession=await page.context().newCDPSession(page);

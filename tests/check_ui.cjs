@@ -10,7 +10,7 @@ const http=require('node:http');
   const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url='http://127.0.0.1:'+server.address().port;
-  const browser=await chromium.launch({headless:true});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
   const output=path.resolve('ui-report');await fs.mkdir(output,{recursive:true});
   const reports=[];
   try{
@@ -22,6 +22,7 @@ const http=require('node:http');
       // retain the actual embedded data and exercise the visible fallback.
       await page.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
       await page.goto(url,{waitUntil:'domcontentloaded'});
+      await page.locator('[data-page=markets]').click();
       assert.equal(await page.locator('#live-strip .live-tile').count(),10,'Five original quotes and five additional commodities');
       assert.deepEqual(await page.locator('#live-strip .live-title span').allTextContents(),
         ['Brent','WTI','Gaz US','Or','EURUSD','Blé US','Maïs US','Café','Cacao','Aluminium']);

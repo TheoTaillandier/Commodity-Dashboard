@@ -7,23 +7,63 @@
   <style>/*__STYLES__*/</style>
 </head>
 <body>
-  <a class="skip-link" href="#markets">Aller au contenu</a>
+  <a class="skip-link" href="#desk">Aller au contenu</a>
   <header class="header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">C<span>↗</span></span><div><strong>Commodity Cockpit</strong><small>Prix & fondamentaux</small></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 32" width="32" height="30" fill="currentColor"><path d="M1 27 9 10h6L7 27Z M11 27 22 4h6L17 27Z M21 27l6-13h6l-6 13Z"/></svg></span><div><strong>Commodity Cockpit</strong></div></div>
     <nav class="nav" role="tablist" aria-label="Navigation">
-      <button type="button" role="tab" aria-controls="markets" data-page="markets" aria-selected="true">Marchés</button>
+      <button type="button" role="tab" aria-controls="desk" data-page="desk" aria-selected="true">Desk</button>
+      <button type="button" role="tab" aria-controls="markets" data-page="markets" aria-selected="false">Marchés</button>
       <button type="button" role="tab" aria-controls="physical" data-page="physical" aria-selected="false">Physique</button>
       <button type="button" role="tab" aria-controls="power" data-page="power" aria-selected="false">Power FR</button>
+      <button type="button" role="tab" aria-controls="scenarios" data-page="scenarios" aria-selected="false">Scénarios</button>
     </nav>
     <div class="header-actions"><span class="header-clock" id="header-clock">Heure de Paris</span><button class="button subtle" type="button" id="export-data">Exporter CSV ↓</button></div>
   </header>
 
-  <section class="page" id="markets">
+  <section class="page workspace" id="desk" role="tabpanel">
+    <div class="desk-heading">
+      <div><h1>Écarts &amp; fondamentaux</h1><p id="desk-clock"></p></div>
+      <div class="desk-actions">
+        <button id="audit-toggle" class="button" aria-controls="audit" aria-expanded="false">Qualité des données</button>
+        <button id="desk-refresh" class="button">Actualiser ↻</button>
+      </div>
+    </div>
+    <div class="card" id="audit" hidden>
+      <div class="bar"><h2>Registre des mesures</h2><input id="audit-filter" type="search" aria-label="Filtrer les mesures" placeholder="Source, série, statut…"></div>
+      <div id="audit-rows" class="scroll-table"></div>
+      <p class="fineprint" id="audit-health"></p>
+    </div>
+    <div class="desk-panels">
+      <section class="card monitor">
+        <div class="bar"><h2>Indicateurs</h2><small>Δ depuis le relevé précédent</small></div>
+        <div class="ticker labels"><span>Série</span><span>Dernier</span><span>Δ</span><span>Date</span></div>
+        <div id="ticker-list"></div>
+      </section>
+      <section class="card focus">
+        <div class="bar"><h2 id="focus-title"></h2><div class="segment" id="windows" aria-label="Fenêtre en jours"></div></div>
+        <div id="focus-numbers" class="focus-numbers"></div>
+        <div id="focus-chart"></div>
+        <div id="focus-source" class="fineprint"></div>
+        <div id="focus-stats"></div>
+      </section>
+    </div>
+    <div id="desk-context"></div>
+    <div class="desk-bottom" id="desk-bottom"></div>
+  </section>
+  <section class="page workspace" id="scenarios" role="tabpanel" hidden>
+    <div class="desk-heading">
+      <div><h1>Scénarios physiques</h1><p>Hypothèses locales et modifiables · aucun ordre, aucun enregistrement des saisies</p></div>
+      <button id="scenario-reset" class="button">Réinitialiser l’exemple ↺</button>
+    </div>
+    <div id="scenario-tabs" class="segment"></div>
+    <div id="scenario-work"></div>
+  </section>
+  <section class="page" id="markets" hidden>
     <div class="market-shell">
-    <div class="market-intro"><div><div class="eyebrow">VUE D’ENSEMBLE</div><h1>Les prix. Les faits. Les prochains signaux.</h1><p>Du cours actuel aux facteurs d’offre et de demande, avec des sources datées.</p></div><div class="market-update"><span id="market-updated">Instantané embarqué</span><button type="button" id="market-refresh">Rafraîchir ↻</button></div></div>
-    <div class="section-title"><h2>Cotations en séance</h2><span>Fournisseur externe · horaire & délai via le lien source</span></div>
-    <div class="live-strip" id="live-strip" aria-label="Cotations en séance"></div>
-    <div class="live-caption">Cours indicatifs OANDA / Capital.com · affichage TradingView. Les prix physiques publiés sont séparés ci-dessous.</div>
+    <div class="market-intro"><div><div class="eyebrow">INSTRUMENTS</div><h1>Marchés &amp; publications</h1><p>Les widgets dépendent du fournisseur. Les observations publiées restent lisibles hors ligne.</p></div><div class="market-update"><span id="market-updated">Instantané embarqué</span><button type="button" id="market-refresh">Rafraîchir ↻</button></div></div>
+    <div class="section-title"><h2>Cotations indicatives</h2><span>Fournisseur externe · horaire & délai via le lien source</span></div>
+    <div class="live-strip" id="live-strip" aria-label="Cotations indicatives"></div>
+    <div class="live-caption">CFD et change indicatifs OANDA / Capital.com · affichage TradingView. Les prix physiques publiés sont séparés ci-dessous.</div>
     <div class="market-brief" id="market-brief" aria-label="Trois faits à surveiller"></div>
     <main class="market-grid">
       <section class="card chart">
@@ -55,7 +95,7 @@
 
   <section class="page" id="physical" hidden>
     <main class="workspace">
-      <div class="page-intro"><div><div class="eyebrow">OFFRE · DEMANDE · STOCKS</div><h1>Ce qui peut peser sur les prix.</h1><p>Les mesures, leur évolution et une lecture simple de chaque marché.</p></div><div><span class="stamp" id="updated">Chargement de l'instantané…</span> <button type="button" class="stamp" id="refresh-data">Actualiser les données ↻</button></div></div>
+      <div class="page-intro"><div><div class="eyebrow">OFFRE · DEMANDE · STOCKS</div><h1>Bilans physiques</h1><p>Les mesures, leur évolution et une lecture simple de chaque marché.</p></div><div><span class="stamp" id="updated">Chargement de l'instantané…</span> <button type="button" class="stamp" id="refresh-data">Actualiser les données ↻</button></div></div>
       <details class="source-drawer"><summary id="source-summary">Qualité des sources & dernière collecte</summary><div class="source-status" id="source-status"></div></details>
       <div class="filters" role="group" aria-label="Filtrer les matières premières">
         <button type="button" class="active" data-sector="oil">Pétrole</button>
@@ -63,7 +103,7 @@
         <button type="button" data-sector="agri">Agriculture</button>
         <button type="button" data-sector="metals">Métaux</button>
       </div>
-      <h2 class="section-heading">À comprendre en 10 secondes</h2>
+      <h2 class="section-heading">Variations à surveiller</h2>
       <div class="filters" id="agri-filters" role="group" aria-label="Marché agricole" hidden></div>
       <div class="signal-grid" id="signals"></div>
       <div class="physical-layout">
@@ -122,7 +162,7 @@
     </main>
   </section>
 
-<footer class="footer"><span>Commodity Cockpit · faits datés, interprétations conditionnelles.</span><details><summary>Sources, méthode & fréquence</summary><p>EIA · GIE · USDA · USGS · RTE · ENTSO-E · Energy-Charts · Banque mondiale / BCE. Les widgets TradingView suivent leur propre délai. Collecte programmée toutes les deux heures, avec retards possibles : l’heure effective est affichée. Power tente aussi une lecture directe. Hors connexion, l’instantané reste daté.</p><a href="https://github.com/TheoTaillandier/Test2/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">Méthodologie complète ↗</a></details></footer>
+<footer class="footer"><span>Commodity Cockpit · faits datés, interprétations conditionnelles.</span><details><summary>Sources, méthode & fréquence</summary><p>EIA · GIE · USDA · USGS · RTE · ENTSO-E · Energy-Charts · Banque mondiale / BCE. Les widgets TradingView suivent leur propre délai. Collecte programmée toutes les deux heures, avec retards possibles : l’heure effective est affichée. Power tente aussi une lecture directe. Hors connexion, l’instantané reste daté.</p><a href="https://github.com/TheoTaillandier/Commodity-Dashboard/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">Méthodologie complète ↗</a></details></footer>
 
   <script id="snapshot-data" type="application/json">__SNAPSHOT__</script>
   <script id="power-history-data" type="application/json">__POWER_HISTORY__</script>

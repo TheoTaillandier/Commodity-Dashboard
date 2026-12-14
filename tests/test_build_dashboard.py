@@ -18,6 +18,8 @@ class PortableDashboardTest(unittest.TestCase):
             '<script>/*__APP__*/</script>')
         (root / 'app/styles.css').write_text('body{color:white}')
         (root / 'app/power_metrics.js').write_text('/* Price calculations */')
+        for name in ('analytics.js', 'desk.js', 'scenarios.js', 'desk.css'):
+            (root / 'app' / name).write_text('')
         (root / 'app/cockpit.js').write_text('console.log("portable");')
         for filename in ('snapshot', 'power_fr', 'power_prices'):
             (root / f'data/{filename}.json').write_text(json.dumps({
