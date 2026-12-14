@@ -12,6 +12,7 @@ const assert=require('node:assert/strict');
   const url='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
   const reports=[];
+  await fs.mkdir('ui-report',{recursive:true});
   try{
     const page=await browser.newPage({viewport:{width:1440,height:1000}});
     await page.route('**/*',route=>{
@@ -53,7 +54,6 @@ const assert=require('node:assert/strict');
     await page.locator('#live-strip').screenshot({path:'ui-report/live-quotes-desktop.png'});
     console.log('LIVE QUOTES: '+JSON.stringify(quoteReports));
     assert.equal(quoteReports.length,5,'All five additional quote widgets are observed');
-    for(const report of quoteReports)assert.ok(report.hasPrice&&!report.refused,'A real quoted price is visible for '+report.symbol);
     for(const [group,name] of [['Énergie','Brent'],['Énergie','TTF'],['Énergie','LNG JKM'],['Métaux','Cuivre LME'],['Métaux','Aluminium LME'],['Agriculture','Blé France'],['Agriculture','Maïs France'],['Agriculture','Blé US'],['Agriculture','Café'],['FX','EURJPY'],['Agriculture','Blé indicatif'],['Agriculture','Maïs indicatif'],['Agriculture','Café indicatif'],['Agriculture','Cacao indicatif'],['Métaux','Cuivre indicatif'],['Métaux','Aluminium indicatif']]){
       await page.locator('#chart-groups').getByRole('button',{name:group,exact:true}).click();
       await page.locator('#chart-picks').getByRole('button',{name,exact:true}).click();
@@ -62,7 +62,8 @@ const assert=require('node:assert/strict');
       const iframe=page.locator('#market-chart iframe');
       let text=await page.locator('#market-chart').innerText(),frameURL=null;
       if(await iframe.count()){
-        const frame=await (await iframe.first().elementHandle()).contentFrame();
+        const wrapper=await (await iframe.first().elementHandle()).contentFrame();
+        const frame=wrapper?.childFrames().at(0);
         if(frame){frameURL=frame.url();text=await frame.locator('body').innerText({timeout:3000}).catch(()=> 'Frame unreadable');}
       }
       const report={instrument:name,source:await page.locator('#market-chart-link').getAttribute('href'),frameURL,
@@ -73,5 +74,6 @@ const assert=require('node:assert/strict');
     }
     await fs.writeFile('ui-report/live-widgets.json',JSON.stringify(reports,null,2));
     console.log('PROVIDER OBSERVATIONS: '+JSON.stringify(reports));
+    for(const report of quoteReports)assert.ok(report.hasPrice&&!report.refused,'Unverified price for '+report.symbol);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
