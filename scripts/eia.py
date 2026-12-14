@@ -109,6 +109,12 @@ def seed(snapshot, root):
     reference = json.loads(path.read_text(encoding="utf-8"))
     for key, result in reference["series"].items():
         apply(snapshot, key, result, reference["checked_at"], is_seed=True)
+    # Retired CSV/HTML paths are recorded separately. Their failure should
+    # not count against the new, independently checked workbooks.
+    for retired in ("brent", "wti", "oil", "oil_flows"):
+        entry = snapshot["sources"].pop(retired, None)
+        if entry:
+            snapshot.setdefault("retired_sources", {})[retired] = entry
     return snapshot
 
 

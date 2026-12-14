@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 import json
 import xlrd
 
-from scripts import eia, update_data as data
+from scripts import eia, metals, update_data as data
 from scripts.build_dashboard import pack_prices, pack_rte, load_snapshot
 
 
@@ -92,3 +92,41 @@ class EiaIntegrity(TestCase):
         raw = {'data':[dict(gasDayStart=d,full=55,gasInStorage=92,status='C',code='FR')
                        for d in ('2026-12-12','2026-12-10')]}
         self.assertIsNone(data.parse_gie(json.dumps(raw).encode(), 'fr')['metrics'][0]['change'])
+
+    def test_wb_metal_matching_month_and_units(self):
+        labels = [title for title,_ in metals.METALS.values()]
+        rows = [dict(enumerate(labels)),dict.fromkeys(range(4),'($/mt)')]
+        for year in (2024,2025):
+            for month in range(1,13):
+                rows.append({**dict.fromkeys(range(4),1000 if year==2024 else 1200),
+                             'A':str(year)+'M'+str(month).zfill(2)})
+        self.assertEqual(metals.parse(rows,date(2026,1,1))['metrics'][0]['value'],20)
+        rows[1][0]='$/lb'
+        with self.assertRaises(ValueError):
+            metals.parse(rows,date(2026,1,1))
+
+    def test_prices_reject_wrong_energy_denominator_and_conflicting_revisions(self):
+        now=datetime(2026,12,14,tzinfo=timezone.utc)
+        stamps=[int(now.timestamp())+900*i for i in range(26)]
+        data1=dict(license_info='CC BY 4.0',unit='EUR/kWh',unix_seconds=stamps,price=[8]*26)
+        with self.assertRaises(ValueError):
+            data.parse_power_price(json.dumps(data1).encode(),'fr',now)
+        data1['unit']='EUR/MWh'
+        data1['price'].append(10)
+        stamps.append(stamps[0])
+        with self.assertRaises(ValueError):
+            data.parse_power_price(json.dumps(data1).encode(),'fr',now)
+
+    def test_revised_peak_can_move_earlier(self):
+        previous={'sources':{'entsoe_fr':{'as_of':'2026-12-15T12:00:00+00:00'}},
+                  'metrics':[{'id':'power_forecast_fr','value':50000,'as_of':'2026-12-15'}]}
+        incoming={'as_of':'2026-12-14T20:00:00+00:00',
+                  'metrics':[{'id':'power_forecast_fr','value':55000,'as_of':'2026-12-14'}]}
+        s=data.build_snapshot(previous,{'entsoe_fr':incoming},datetime(2026,12,14,12,tzinfo=timezone.utc))
+        self.assertEqual(s['metrics'][0]['value'],55000)
+
+    def test_inventory_has_unique_entries(self):
+        from scripts.audit import inventory
+        rows=list(inventory())
+        self.assertEqual(len(rows),len({r[0] for r in rows}))
+        self.assertTrue(all(r[2] and r[4] and r[11]>0 for r in rows))

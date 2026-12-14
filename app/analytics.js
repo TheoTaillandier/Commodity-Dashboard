@@ -19,10 +19,14 @@
     const funding = Math.max(0,delivered)*s.rate/100*s.days/365;
     const threshold = delivered+funding;
     const margin = s.bid-threshold, gross = s.bid-s.ask;
-    const quantity = Math.min(s.volume,s.firm,delivered>0 ? s.credit/delivered : Infinity);
+    const stressed = margin - requireRange(s.stress??0,0,1e4,'Stress');
+    const riskCap = requireRange(s.budget??1e12,0,1e12,'Budget de perte');
+    const fundingLimit = delivered>0 ? s.credit/delivered : Infinity;
+    const lossLimit = stressed<0 ? riskCap/-stressed : Infinity;
+    const quantity = Math.min(s.volume,s.firm,fundingLimit,lossLimit);
     return {gross,loss:inlet-s.ask,delivered,funding,threshold,margin,breakEven:gross-margin,
       quantity,entryVolume:quantity/(1-s.loss/100),cash:quantity*Math.max(0,delivered),
-      pnl:quantity*margin,limited:quantity<s.volume,uncovered:s.volume-quantity};
+      pnl:quantity*margin,stressedPnl:quantity*stressed,lossLimit,fundingLimit,limited:quantity<s.volume,uncovered:s.volume-quantity};
   }
   function power(s) {
     check(s,{electricity:price,gas:price,coal:[0,5000],eua:cost,etaG:[1,100],etaC:[1,100],
@@ -119,6 +123,41 @@
     const then=series.find(p=>Date.parse(p.date)===Date.parse(end.date)-lag*day);
     return then?end.value-then.value:null;
   }
+  function physicalContext(item,history) {
+    const end=item.points.at(-1);
+    if(!end)return '';
+    const signed=v=>(v>0?'+':'')+v.toLocaleString('fr-FR',{maximumFractionDigits:2});
+    const sameDay=key=>history[key]?.find(p=>p.date===end.date)?.value;
+    const lag=delta(item.points,7);
+    if(item.id==='gas'){
+      const years=[1,2,3].map(d=>String(Number(end.date.slice(0,4))-d)+end.date.slice(4));
+      const prev=item.points.filter(p=>years.includes(p.date)).map(p=>p.value).sort((a,b)=>a-b);
+      return (lag===null?'':'Sur 7 jours, l’écart a varié de '+signed(lag)+' pt. ')+
+        (prev.length===3?'Médiane à date des trois années précédentes, '+signed(prev[1])+' pt. ':'');
+    }
+    if(item.id==='lng'){
+      const week=offset=>Array.from({length:7},(_,i)=>item.points.find(p=>
+        Date.parse(p.date)===Date.parse(end.date)-(offset+i)*day)?.value);
+      const a=week(0),b=week(7),avg=v=>v.reduce((sum,x)=>sum+x,0)/7;
+      if(a.every(finite)&&b.every(finite)&&avg(b)>0)
+        return 'Débit moyen sur 7 jours de '+signed(avg(a)).replace('+','')+' GWh/j ('+signed(100*(avg(a)/avg(b)-1))+' % sur la semaine). ';
+    }
+    if(item.id==='crude'){
+      const [production,imports,exports,runs]=['oil_production','oil_imports','oil_exports','oil_refinery'].map(sameDay);
+      if([production,imports,exports,runs,lag].every(finite)){
+        const flow=7*(production+imports-exports-runs);
+        return 'Production + imports − exports − raffinage sur 7 jours, '+signed(flow)+' M bbl. Écart au mouvement du stock commercial, '+
+          signed(lag-flow)+' M bbl (SPR, ajustements et arrondis à rapprocher). ';
+      }
+    }
+    if(item.id==='brent'){
+      const prev=item.points.at(-2);
+      if(prev&&Date.parse(end.date)-Date.parse(prev.date)<=5*day)
+        return 'Depuis le '+prev.date.split('-').reverse().join('/')+', Brent '+signed(end.left-prev.left)+
+          ' et WTI '+signed(end.right-prev.right)+' $/bbl. ';
+    }
+    return lag===null?'':'Variation sur 7 jours de '+signed(lag)+' '+(item.unit==='%'?'pt':item.unit)+'. ';
+  }
   function activeDelivery(points, now) {
     // The series can transition from hourly to 15-minute products. A hole must not
     // extend the last product. Delivery lengths are inferred from neighbouring quotes.
@@ -160,11 +199,18 @@
     }
     for (const [key,value] of Object.entries(s.history)) {
       for(const rows of key==='oil_prices'?Object.values(value):[value]) {
-        if(!Array.isArray(rows) || rows.some(p=>key==='power_fr'?
-          !finite(Date.parse(p?.at))||!finite(p.load):!validDay(p?.date)||!finite(p.value))) {
+        if(!Array.isArray(rows) || rows.some((p,i)=>key==='power_fr'?
+          !finite(Date.parse(p?.at))||!finite(p.load)||p.load<5000||p.load>120000||Date.parse(p.at)>now+300000:
+          !validDay(p?.date)||!finite(p.value)||(i>0&&p.date<=rows[i-1].date)||
+          Date.parse(p.date)>now+(key==='power_prices_daily'?2:1)*day||
+          (['gas_fr','gas_eu'].includes(key)&&(p.value<0||p.value>100)))) {
           throw new Error('Historique invalide');
         }
       }
+    }
+    if(s.calendar.some(e=>!finite(Date.parse(e?.at)))||s.stories.some(e=>!e||typeof e.title!=='string')||
+       Object.values(s.sources).some(src=>!src||typeof src.status!=='string')){
+      throw new Error('Publications invalides');
     }
     return s;
   }
@@ -190,10 +236,20 @@
     // Keep independently verified EIA observations when the server still runs an
     // older schema revision. Never restore withdrawn keyed/licensed feeds.
     const values=new Map(next.metrics.map(m=>[m.id,m]));
+    const retainedPower=Date.parse(current.sources.rte_power?.as_of)>Date.parse(next.sources.rte_power?.as_of);
+    if(retainedPower){
+      next.history.power_fr=current.history.power_fr;
+      next.sources.rte_power={...current.sources.rte_power,status:'error',message:'Observation RTE antérieure'};
+      for(const [k,m] of values)if(m.sector==='power'&&!k.startsWith('power_forecast_'))values.delete(k);
+    }
     for(const m of current.metrics){
       const incoming=values.get(m.id);
+      if(!incoming && !/^(?:gas_(fr|eu)|lng_|power_|price_ttf|metal_yoy_)/.test(m.id) &&
+         !['oil_gasoline_supplied','oil_utilization'].includes(m.id))throw new Error('Mesure requise absente');
       if(incoming && incoming.unit!==m.unit) throw new Error('Unité modifiée');
-      if((incoming && incoming.as_of<m.as_of)||
+      if((retainedPower&&m.sector==='power'&&!m.id.startsWith('power_forecast_'))||
+         (incoming && incoming.as_of<m.as_of && !m.id.startsWith('power_forecast_'))||
+         (m.id.startsWith('metal_yoy_')&&!incoming)||
          (m.source_key===m.id && /^(oil_|price_)/.test(m.id) && !incoming)){
         values.set(m.id,m);
         if(m.source_key && !next.sources[m.source_key])next.sources[m.source_key]=current.sources[m.source_key];
@@ -206,11 +262,11 @@
       if (key==='oil_prices'){
         h[key] ||= {};
         for(const leg of ['brent','wti'])h[key][leg]=combine(prev[key]?.[leg],h[key][leg]);
-      }else if(key!=='power_fr'&&(h[key]||key.startsWith('oil_'))) h[key]=combine(prev[key],h[key]);
+      }else if(key!=='power_fr'&&(h[key]||/^(oil_|metal_yoy_)/.test(key))) h[key]=combine(prev[key],h[key]);
     }
     return reconcile({...next,metrics:[...values.values()]});
   }
-  const api={gas,power,metal,crack,lng,curve,clean,paired,stats,delta,activeDelivery,checkSnapshot,
+  const api={gas,power,metal,crack,lng,curve,clean,paired,stats,delta,physicalContext,activeDelivery,checkSnapshot,
     reconcile,mergeSnapshot,sourceFor};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else window.DeskMath=api;

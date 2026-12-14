@@ -138,3 +138,10 @@ table.desk-table{min-width:100%;width:100%;font-size:12px;border-collapse:collap
   .ticker{padding-right:7px;padding-left:6px;font-size:11px}.balance span{font-size:11px}
   .focus-numbers{gap:6px}.control-grid{padding-inline:10px}
 }
+
+.metal-legend{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.metal-legend [aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.factor-card .chart-source{display:block;margin-bottom:12px}
+#desk-context button{background:#112e31;border-color:#25514f;color:var(--accent)}
+.focus{scroll-margin-top:68px}
+@media(max-width:680px){.focus{scroll-margin-top:8px}}

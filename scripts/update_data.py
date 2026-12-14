@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 from threading import Lock
 from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
@@ -32,7 +33,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from scripts import eia
+from scripts import eia, metals
 
 SNAPSHOT = ROOT / "data" / "snapshot.json"
 POWER_HISTORY = ROOT / "data" / "power_fr.json"
@@ -54,8 +55,8 @@ EIA_GAS_SPOT_URL = "https://www.eia.gov/dnav/ng/NG_PRI_FUT_S1_D.htm"
 GIE_URL = "https://agsi.gie.eu/api?type=eu&size=300"
 GIE_REPORT_URL = "https://agsi.gie.eu/"
 GIE_FR_URL = "https://agsi.gie.eu/api?country=fr&size=300"
-ALSI_URL = "https://alsi.gie.eu/api?type=eu&size=14"
-ALSI_FR_URL = "https://alsi.gie.eu/api?country=fr&size=14"
+ALSI_URL = "https://alsi.gie.eu/api?type=eu&size=90"
+ALSI_FR_URL = "https://alsi.gie.eu/api?country=fr&size=90"
 ALSI_REPORT_URL = "https://alsi.gie.eu/"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 OIL_PRICE_HISTORY_URL = FRED_URL + "?id=DCOILBRENTEU,DCOILWTICO&cosd=2025-09-01"
@@ -102,7 +103,10 @@ def fetch_power_url(url: str) -> bytes:
                 if error.code != 429 or attempt == 2:
                     raise
                 # Keep the shared source quiet while its rate limit clears.
-                sleep(10 * (attempt + 1))
+                hint = (error.headers or {}).get("Retry-After")
+                if hint and (not hint.isdigit() or int(hint)>30):
+                    raise
+                sleep(max(10 * (attempt + 1), int(hint or 0)))
     raise ValueError("Power API unavailable")
 
 
@@ -276,8 +280,7 @@ def save_power_history(previous: dict, result: dict, now: datetime) -> None:
     if not history["points"]:
         raise ValueError("RTE power history empty")
     POWER_HISTORY.parent.mkdir(parents=True, exist_ok=True)
-    POWER_HISTORY.write_text(json.dumps(history, ensure_ascii=False, separators=(",", ":")) + "\n",
-                             encoding="utf-8")
+    atomic_text(POWER_HISTORY, json.dumps(history, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
 
 
 def fetch_power_price(zone: str, now: datetime) -> bytes:
@@ -293,16 +296,20 @@ def parse_power_price(raw: bytes, zone: str, now: datetime) -> dict:
         raise ValueError("Unknown bidding zone")
     data = json.loads(raw)
     licence = data.get("license_info", "")
-    if "CC BY 4.0" not in licence or "EUR" not in data.get("unit", "").upper():
+    if "CC BY 4.0" not in licence or re.sub(r"\s", "", str(data.get("unit", ""))).upper() != "EUR/MWH":
         raise ValueError("Power price licence or currency not suitable for publication")
     stamps, prices = data.get("unix_seconds"), data.get("price")
     if not isinstance(stamps, list) or not isinstance(prices, list) or len(stamps) != len(prices):
         raise ValueError("Power price arrays invalid")
     points = []
+    seen = {}
     for stamp, value in zip(stamps, prices):
         price = measured(value)
         if not isinstance(stamp, int) or price is None or not -5000 <= price <= 5000:
             continue
+        if stamp % 900 or (stamp in seen and seen[stamp] != price):
+            raise ValueError("Inconsistent power delivery")
+        seen[stamp] = price
         observed = datetime.fromtimestamp(stamp, timezone.utc)
         if now - timedelta(days=12) <= observed <= now + timedelta(days=3):
             points.append({"at": observed.isoformat(), "value": round(price, 2)})
@@ -335,7 +342,8 @@ def merge_power_prices(previous: dict, results: dict, now: datetime) -> dict:
                 continue
             value = measured(point.get("value"))
             if stamp.tzinfo and cutoff <= stamp <= now + timedelta(days=3) and value is not None and -5000 <= value <= 5000:
-                by_time[point["at"]] = {"at": point["at"], "value": round(value, 2)}
+                utc = stamp.astimezone(timezone.utc).isoformat()
+                by_time[utc] = {"at": utc, "value": round(value, 2)}
         series[zone] = sorted(by_time.values(), key=lambda point: point["at"])
     return {"schema": 1, "source": "Fraunhofer ISE Energy-Charts",
             "market": "day-ahead auction · France, DE-LU, Belgium, Italy North",
@@ -347,15 +355,14 @@ def save_power_prices(previous: dict, results: dict, now: datetime) -> None:
     prices = merge_power_prices(previous, results, now)
     if not prices["series"]["fr"] and not prices["series"]["de"]:
         raise ValueError("No licensed power prices to publish")
-    POWER_PRICES.write_text(json.dumps(prices, ensure_ascii=False, separators=(",", ":")) + "\n",
-                            encoding="utf-8")
+    atomic_text(POWER_PRICES, json.dumps(prices, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
 
 
 def parse_power_daily(raw: bytes, start: date, end: date) -> dict:
     """Duration-weighted delivery-day averages, including 23/25-hour Paris days."""
     data = json.loads(raw)
     licence = data.get("license_info", "")
-    if "CC BY 4.0" not in licence or "EUR" not in str(data.get("unit", "")).upper():
+    if "CC BY 4.0" not in licence or re.sub(r"\s", "", str(data.get("unit", ""))).upper() != "EUR/MWH":
         raise ValueError("Historical power licence or currency invalid")
     stamps, prices = data.get("unix_seconds"), data.get("price")
     if not isinstance(stamps, list) or not isinstance(prices, list) or len(stamps) != len(prices):
@@ -477,7 +484,7 @@ def parse_ttf_monthly(raw: bytes, fx_raw: bytes, today: date) -> dict:
             continue
         day = date(int(month[:4]), int(month[-2:]), 1)
         value, exchange = measured(row.get(column)), fx.get(day.strftime("%Y-%m"))
-        if comparison_start(today) <= day <= today and value is not None and 0 < value < 150 and exchange:
+        if comparison_start(today) <= day < today.replace(day=1) and value is not None and 0 < value < 150 and exchange:
             points.append({"date": day.isoformat(), "value": round(value * 3.412141633 / exchange, 2),
                            "usd_mmbtu": value, "usd_per_eur": exchange})
     points.sort(key=lambda p: p["date"])
@@ -488,14 +495,18 @@ def parse_ttf_monthly(raw: bytes, fx_raw: bytes, today: date) -> dict:
             "licence": "Banque mondiale · conditions des jeux de données ; attribution BCE pour le change"}
 
 
-def fetch_ttf_monthly(today: date) -> dict:
+def fetch_monthly_workbook() -> bytes:
     # Follow the current public workbook link: World Bank changes its folder each year.
     landing = fetch(WB_REPORT_URL).decode("utf-8", "replace")
     links = re.findall(r'href=["\']([^"\']*CMO-Historical-Data-Monthly\.xlsx)["\']', landing, re.I)
     url = unescape(links[0]) if links else WB_MONTHLY_URL
     if not url.startswith("https://thedocs.worldbank.org/"):
         raise ValueError("Unexpected World Bank workbook URL")
-    return parse_ttf_monthly(fetch(url), fetch(ECB_FX_URL + "?" + urlencode({
+    return fetch(url)
+
+
+def fetch_ttf_monthly(today: date, workbook=None) -> dict:
+    return parse_ttf_monthly(workbook or fetch_monthly_workbook(), fetch(ECB_FX_URL + "?" + urlencode({
         "startPeriod": comparison_start(today).strftime("%Y-%m"), "format": "csvdata"})), today)
 
 
@@ -577,6 +588,9 @@ def parse_entsoe_forecast(raw: bytes, zone: str, now: datetime) -> dict:
     m = metric("power_forecast_" + zone, "power", "Pic prévu 24 h · " + label,
                peak, "MW", None, "prévision J-1, 24 h glissantes", peak_at[:10],
                "ENTSO-E · prévision J-1", ENTSOE_REPORT_URL, "Pic prévu à " + peak_at + " UTC")
+    m["target_at"] = peak_at
+    m["label"] = "Maximum prévu · " + label
+    m["comparison"] = f"J-1 · {len(upcoming)} pas reçus sur les prochaines 24 h"
     return {"metrics": [m], "as_of": peak_at, "url": ENTSOE_REPORT_URL}
 
 
@@ -1266,7 +1280,7 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
     for key in ("oil", "oil_flows", "oil_history", "oil_price_history", "gas", "wasde", "crop_progress", "news", "norway",
                 "brent", "wti", "henry", "gie", "gie_fr", "alsi", "alsi_fr",
                 "rte_power", "entsoe_fr", "entsoe_de", "power_price_fr", "power_price_de", "power_price_be", "power_price_it_north",
-                "power_seasonal", "ttf_monthly", "ttf_ngp", "cereobs", "coffee", "cocoa"):
+                "power_seasonal", "ttf_monthly", "metals_monthly", "ttf_ngp", "cereobs", "coffee", "cocoa"):
         result = results.get(key)
         if isinstance(result, Exception):
             old = sources.get(key, {})
@@ -1306,7 +1320,10 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
                             "message": "Date ou nombre non valide. Dernière observation conservée."}
             continue
         new_period = result.get("as_of")
-        if old_period and new_period and len(old_period) == len(new_period) and new_period < old_period:
+        # A revised day-ahead forecast can move the peak EARLIER. Delivery
+        # time is not the publication timestamp of the forecast.
+        if (not key.startswith("entsoe_") and old_period and new_period
+                and len(old_period) == len(new_period) and new_period < old_period):
             sources[key] = {**sources[key], "status": "error", "checked_at": now.isoformat(),
                             "message": "Réponse antérieure à la dernière publication ; valeur récente conservée."}
             continue
@@ -1323,9 +1340,12 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
             # Never mix stale components into the latest mix.
             values = {k: v for k, v in values.items() if not k.startswith("power_") or k.startswith("power_forecast_")}
         for item in result.get("metrics", []):
-            if item["as_of"] >= values.get(item["id"], {}).get("as_of", ""):
+            if key.startswith("entsoe_") or item["as_of"] >= values.get(item["id"], {}).get("as_of", ""):
                 values[item["id"]] = dict(item, source_key=key)
         since = comparison_start(now.date()).isoformat()
+        if key == "metals_monthly":
+            for name, points in result["series"].items():
+                history[name] = eia.merge(history.get(name, []), points, since)
         if key == "oil_history":
             history["oil_crude"] = eia.merge(history.get("oil_crude", []), result["points"], since)
         if key == "oil_price_history":
@@ -1333,7 +1353,8 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
                 archive = history.setdefault("oil_prices", {})
                 archive[leg] = eia.merge(archive.get(leg, []), series, since)
         if key in ("power_seasonal", "ttf_monthly"):
-            history["power_prices_daily" if key == "power_seasonal" else "ttf_monthly"] = result["points"]
+            name = "power_prices_daily" if key == "power_seasonal" else "ttf_monthly"
+            history[name] = eia.merge(history.get(name, []), result["points"], since)
         if key == "ttf_ngp":
             combined = {p["date"]: p for p in [*history.get("ttf_daily", []), *result["points"]]
                         if p["date"] >= comparison_start(now.astimezone(PARIS).date()).isoformat()}
@@ -1373,10 +1394,17 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
     return snapshot
 
 
+def atomic_text(path, serialized):
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as handle:
+        handle.write(serialized)
+        temporary = Path(handle.name)
+    temporary.replace(path)
+
+
 def save_snapshot(snapshot: dict) -> None:
     serialized = json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False) + "\n"
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
-    SNAPSHOT.write_text(serialized, encoding="utf-8")
+    atomic_text(SNAPSHOT, serialized)
     # Compile the UI from its maintained sources; never rewrite README as code.
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -1407,10 +1435,21 @@ def main() -> None:
     for retired in ("brent", "wti", "oil", "oil_flows"):
         previous.get("sources", {}).pop(retired, None)
     from scripts.physical_sources import fetch_cereobs, fetch_coffee, fetch_cocoa
+    workbook_lock = Lock()
+    monthly_file = None
+
+    def workbook():
+        nonlocal monthly_file
+        with workbook_lock:
+            if monthly_file is None:
+                monthly_file = fetch_monthly_workbook()
+            return monthly_file
+
     tasks = {
         "oil_history": lambda: parse_oil_history(fetch(OIL_HISTORY_URL), now.astimezone(PARIS).date()),
         "power_seasonal": lambda: fetch_power_seasonal(previous, now),
-        "ttf_monthly": lambda: fetch_ttf_monthly(now.astimezone(PARIS).date()),
+        "ttf_monthly": lambda: fetch_ttf_monthly(now.astimezone(PARIS).date(), workbook()),
+        "metals_monthly": lambda: metals.parse(xlsx_rows(workbook(), "Monthly Prices"), now.date()),
         "gas": lambda: parse_gas(fetch(GAS_URL)),
         "wasde": lambda: fetch_wasde(now.date()),
         "crop_progress": lambda: fetch_crop_progress(now.date()),

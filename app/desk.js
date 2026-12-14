@@ -154,26 +154,27 @@
       const status=source.status==='error'?'Repli':source.status==='manual'?'Manuel':
         source.status==='structural'?'Annuel':source.status==='needs_key'?'Clé absente':
         source.status==='ok'?'Publié':'À vérifier';
-      return {source,status:status+(stale(item)?' · archive':'')};
+      return {source,status:status+(item.detail?.startsWith('Estimé')?' · estimé':'')+(stale(item)?' · archive':'')};
     }
     function audit(){
       if(!registryOpen)return;
       const {snapshot:s}=get();
       const q=$('audit-filter').value.trim().toLowerCase(),rows=[];
       for(const m of s.metrics){
-        const {source,status}=health(m),obs=m.observed_at||(m.source?.includes('RTE')&&s.sources.rte_power?.as_of);
+        const {source,status}=health(m),obs=m.observed_at||m.target_at||(m.id.startsWith('power_forecast_')&&source.as_of)||(m.source?.includes('RTE')&&s.sources.rte_power?.as_of);
         if(![m.id,m.label,m.source,status,m.unit].join(' ').toLowerCase().includes(q))continue;
         const url=safeLink(m.url),link=el(url?'a':'span',m.source);
         if(url){link.href=url;link.target='_blank';link.rel='noopener noreferrer';}
         const name=el('span',m.label);name.title=m.id+' · '+(m.detail||m.comparison);
         rows.push([name,n(m.value,3)+' '+m.unit,obs?timestamp(obs):date(m.as_of),status,
-          link,date(source.published),timestamp(source.checked_at),timestamp(source.last_success_at||
+          link,date(m.published_at||source.published),timestamp(source.checked_at),timestamp(source.last_success_at||
             (source.status==='ok'?source.checked_at:null))]);
       }
       $('audit-rows').replaceChildren(table(['Mesure','Niveau','Observation / cible','État','Source','Publication','Contrôle','Dernier succès'],rows));
       $('audit-health').textContent=rows.length+' mesure(s) · heures de Paris · — information non fournie. Accès en erreur ou déconnectés · '+
         (Object.entries(s.sources).filter(([,v])=>['error','needs_key','needs_licence'].includes(v.status))
-          .map(([k])=>k).join(', ')||'aucun');
+          .map(([k])=>k).join(', ')||'aucun')+
+        (s.retired_sources?' · Anciennes routes EIA remplacées · '+Object.keys(s.retired_sources).join(', '):'');
     }
     $('audit-toggle').onclick=()=>{
       registryOpen=!registryOpen;registry.hidden=!registryOpen;
@@ -214,7 +215,10 @@
       if(item.left)numbers.append(el('small',item.left+' '+n(end.left)+'   /   '+item.right+' '+n(end.right)));
       const result=M.stats(item.points,windowDays),visible=[...result.prior,end];
       plot($('focus-chart'),visible,{label:item.title,unit:item.unit,mean:result.mean,maxGap:item.gap,precision:item.precision});
-      $('focus-source').textContent=item.source+'   ·   '+date(visible[0].date)+' – '+date(end.date)+'   ·   '+visible.length+' obs.';
+      const expected=1+Math.round((Date.parse(end.date)-Date.parse(visible[0].date))/(item.gap===7?DAY*7:DAY));
+      const coverage=item.id==='brent'?String(visible.length):visible.length+' / '+expected;
+      $('focus-source').textContent=item.source+'   ·   '+date(visible[0].date)+' – '+date(end.date)+'   ·   '+coverage+' obs.'+
+        (result.n<20?' · Repères statistiques limités, moins de 20 antécédents.':'');
       const stats=$('focus-stats');
       for(const [key,value] of [['Moy. antérieure',n(result.mean,item.precision)],['Écart-type',n(result.sigma)],
         ['Z-score',n(result.z)],['Percentile',result.percentile==null?'—':n(result.percentile,0)+' %']]){
@@ -222,7 +226,7 @@
       }
       stats.title='Dernier point exclu des références. Minimum de 20 valeurs antérieures pour z-score et percentile.';
       const explanation=el('div');
-      explanation.append(el('strong','Lecture physique'),el('span',item.note));
+      explanation.append(el('strong','Lecture physique'),el('span',M.physicalContext(item,get().snapshot.history)+item.note));
       const cta=button(({gas:'Coût PEG–TTF',crack:'Crack 3-2-1',power:'Fuel switching',lng:'Netbacks GNL',curve:'Courbe à terme'})[item.model]+'  →',()=>scenario(item.model));
       context.append(explanation,cta);
     }
@@ -254,7 +258,7 @@
     }
     function render(){
       const {snapshot,notice}=get();
-      $('desk-clock').textContent='Collecte du '+timestamp(snapshot.generated_at)+' · Paris   /   '+notice;
+      $('desk-clock').textContent='Instantané du '+timestamp(snapshot.generated_at)+' · Paris   /   '+notice;
       const issues=Object.values(snapshot.sources).filter(v=>v.status==='error').length;
       const auditButton=$('audit-toggle');
       auditButton.textContent=issues?'Sources · '+issues+' en erreur':'Qualité des sources';
@@ -265,6 +269,9 @@
         const {end,delta,status}=rowData(item);
         const b=button('',()=>select(item.id),active===item.id);
         b.dataset.series=item.id;b.className='ticker';
+        b.addEventListener('click',()=>{
+          if(innerWidth<=880)document.querySelector('.focus').scrollIntoView({block:'start'});
+        });
         const text=el('span',item.title);
         text.append(el('small',item.unit+(status?' · '+status:''),status&&status!=='Livraison'?'amber':''));
         b.append(text,el('b',n(end?.value,item.precision)),el('span',change(delta,item.precision),direction(delta)),el('small',short(end?.date)));

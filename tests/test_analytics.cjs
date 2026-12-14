@@ -84,3 +84,18 @@ test('compiled archives decode exactly, including each hole and every field',()=
   assert.deepEqual(power.unpackPrices(embedded('power-price-data')),JSON.parse(fs.readFileSync('data/power_prices.json')));
   assert.deepEqual(power.unpackRte(embedded('power-history-data')),JSON.parse(fs.readFileSync('data/power_fr.json')));
 });
+
+test('loss limit resizes a positive gross opportunity',()=>{
+  const a=M.gas({...basis,stress:2.49,budget:250});
+  near(a.quantity,250);near(a.stressedPnl,-250);
+  near(M.gas({...basis,stress:1,budget:0}).quantity,1000);
+  assert.throws(()=>M.gas({...basis,stress:-1}));
+});
+test('physical comparisons use exact lags and distinguish stock from throughput',()=>{
+  const points=[{date:'2026-12-01',value:100},{date:'2026-12-08',value:110}];
+  const data=Object.fromEntries(['oil_production','oil_imports','oil_exports','oil_refinery'].map((k,i)=>
+    [k,[{date:points[1].date,value:[10,4,1,11][i]}]]));
+  assert.match(M.physicalContext({points,id:'crude'},data),/14 M bbl/);
+  data.oil_imports[0].date='2026-12-07';
+  assert.doesNotMatch(M.physicalContext({points,id:'crude'},data),/14 M bbl/);
+});

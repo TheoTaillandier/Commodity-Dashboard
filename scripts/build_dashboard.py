@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from scripts.eia import seed
+from scripts import eia, metals
 
 
 
@@ -37,7 +37,7 @@ def load_snapshot(root: Path = ROOT) -> dict:
                              for key, value in previous.items()}} if isinstance(previous, dict) else combine(previous, current)
         for name, source in archive.get("sources", {}).items():
             snapshot.setdefault("sources", {}).setdefault(name, source)
-    return seed(snapshot, root)
+    return metals.seed(eia.seed(snapshot, root), root)
 
 
 def pack_prices(prices):

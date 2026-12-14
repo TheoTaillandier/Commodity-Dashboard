@@ -14,7 +14,8 @@
         ['loss','Pertes sur entrée · %',0.6],['rate','Taux annuel · %',5],
         ['days','Portage · jours',10],['credit','Crédit disponible · €',350000],
         ['Volume livré sur la période'],
-        ['volume','Demande · MWh',10000],['firm','Capacité ferme · MWh',6000]],
+        ['volume','Demande · MWh',10000],['firm','Capacité ferme · MWh',6000],
+        ['Limite de perte sous stress'],['stress','Baisse du bid · €/MWh',1],['budget','Perte tolérée · €',5000]],
       note:'Additionner les tronçons réellement réservables, y compris les frontières intermédiaires. Le tarif de capacité est marginal ou d’opportunité. Ne pas recompter un coût irrécupérable. Confirmer profil, nominations, qualité, crédit et liquidité des deux jambes.'},
     lng:{name:'GNL',title:'Dérouter un cargo de l’Europe vers l’Asie',model:'Netbacks au chargement',
       fields:[['Offres de vente et change'],['europe','Hub UE bid · €/MWh',40],['asia','DES Asie bid · $/MMBtu',13.5],
@@ -65,7 +66,7 @@
   function gas(s,result){
     const a=M.gas(s),unit='€/MWh';
     headline(result,[['Spread brut',a.gross,unit],['Seuil de spread',a.breakEven,unit,3],['Marge nette',a.margin,unit,3,true]]);
-    const verdict=a.quantity<=0?'Aucun volume finançable ou transportable.':
+    const verdict=a.quantity<=0?'Aucun volume sous les limites saisies.':
       a.margin<=0?'La vente ne couvre pas les coûts.':a.limited?'Marge positive sur un volume contraint.':'Marge positive sous les hypothèses saisies.';
     result.append(el('p',verdict+' Vérification opérationnelle requise.','verdict'));
     section(result,'Passage du spread à la marge',['Par MWh livré','€/MWh','Calcul'],[
@@ -79,12 +80,15 @@
     section(result,'Volume et seuil de vente',['Mesure','Niveau','Unité'],[
       row('Bid PEG minimum',a.threshold,unit,3),row('Entrée à acheter',a.entryVolume,'MWh'),
       row('Volume livré plafonné',a.quantity,'MWh'),row('Non couvert',a.uncovered,'MWh'),
-      row('Trésorerie mobilisée',a.cash,'€'),row('Résultat du scénario',a.pnl,'€')]);
+      row('Trésorerie mobilisée',a.cash,'€'),row('Résultat du scénario',a.pnl,'€'),
+      row('Résultat si le bid baisse de '+n(s.stress)+' €/MWh',a.stressedPnl,'€'),
+      row('Plafond lié à la perte',Number.isFinite(a.lossLimit)?a.lossLimit:'Non contraignant','MWh')]);
     section(result,'Sensibilité · coût additionnel de congestion',['Choc €/MWh','Marge €/MWh','Livrable MWh','Résultat €'],
       [0,0.1,0.25,0.5,1].map(shock=>{
         const alt=M.gas({...s,capacity:s.capacity+shock});
         return [change(shock),n(alt.margin,3),n(alt.quantity,1),n(alt.pnl)];
       }));
+    result.append(el('p','Volume recalculé avant engagement. Le stress suppose une baisse du bid avant verrouillage de la vente. Une perte réelle peut dépasser ce scénario.','fineprint'));
   }
   function curve(s,result){
     const points=M.curve(s.strip,s.fees);
