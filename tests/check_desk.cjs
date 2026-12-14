@@ -6,7 +6,7 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 (async()=>{
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
-  const file=pathToFileURL(path.resolve('index.html')).href;
+  const file=pathToFileURL(path.resolve('index2.html')).href;
   const output='ui-report';
   await fs.mkdir(output,{recursive:true});
   try{

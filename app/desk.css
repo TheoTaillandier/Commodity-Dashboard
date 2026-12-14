@@ -9,15 +9,14 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.002em}
 .nav{align-self:stretch;gap:4px;align-items:stretch}
 .nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 17px;font-size:13px;font-weight:600}
 .nav button[aria-selected=true]{border:0;border-bottom:2px solid var(--accent);background:#122631}
-.button,.stamp,.market-update button,.filters button,.chart-picks button,.chart-mode button,.power-controls button{border-radius:5px}
+.button,.stamp,.market-update button,.filters button,.chart-picks button,.power-controls button{border-radius:5px}
 .button{background:var(--surface);color:var(--text);font-weight:500;line-height:1.5;font-size:12px;padding:7px 12px}
 .header-clock{font:12px var(--mono)}.bar{min-height:44px;padding:11px 16px}
 .bar h2,.section-title h2{font-size:15px;letter-spacing:-.02em}
-.bar small,.bar a,.section-title>span,.live-caption{font-size:11px}
+.bar small,.bar a,.section-title>span{font-size:11px}
 .market-shell,.workspace{max-width:1670px;padding-top:21px;padding-bottom:24px}
 .market-intro,.page-intro{margin:0 0 17px}.page-intro h1,.market-intro h1{font-size:25px;margin:5px 0}
-.card,.live-tile,.brief-item,.filters button,.price-grid article,.power-hero{border-radius:var(--radius)}
-.tradingview-widget-container{border:none;display:block}.live-footer{font-size:10px}
+.card,.brief-item,.filters button,.price-grid article,.power-hero{border-radius:var(--radius)}
 .desk-heading,.desk-actions,#desk-context,.segment,.focus-numbers,.balance,.desk-bottom .bar{display:flex;align-items:center}
 .desk-heading{justify-content:space-between;margin-bottom:18px;gap:12px}
 .desk-heading h1{font-size:25px;font-weight:620;letter-spacing:-.035em;margin:0 0 5px}
@@ -138,7 +137,6 @@ table.desk-table{min-width:100%;width:100%;font-size:12px;border-collapse:collap
   .ticker{padding-right:7px;padding-left:6px;font-size:11px}.balance span{font-size:11px}
   .focus-numbers{gap:6px}.control-grid{padding-inline:10px}
 }
-
 .metal-legend{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
 .metal-legend [aria-pressed=false]{opacity:.55;text-decoration:line-through}
 .factor-card .chart-source{display:block;margin-bottom:12px}

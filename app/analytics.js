@@ -168,6 +168,100 @@
       .filter(ms=>[900000,1800000,3600000].includes(ms));
     return gaps.length && now<start+Math.min(...gaps)?points[idx]:null;
   }
+  // Only the first nine fields are used. Descriptive fields to the right can contain commas.
+  const fxLimits={USD:[.4,3],GBP:[.3,2],JPY:[40,400]};
+  function parseECB(text,today){
+    const [header,...lines]=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+    if(text.length>100000||!header.startsWith('KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE,OBS_STATUS,'))
+      throw new Error('Format BCE inconnu');
+    const quotes={USD:[],JPY:[],GBP:[]};
+    for(const row of lines){
+      const [key,freq,code,denom,product,kind,date,raw,status]=row.split(',',9);
+      const points=quotes[code],v=Number(raw);
+      if(!Object.hasOwn(quotes,code)||key!=='EXR.D.'+code+'.EUR.SP00.A'||freq!=='D'||denom!=='EUR'||
+         product!=='SP00'||kind!=='A'||status!=='A'||!validDay(date)||date>today||!/^\d+(?:\.\d+)?$/.test(raw)||
+         !(v>fxLimits[code][0]&&v<fxLimits[code][1])||date<=points.at(-1)?.date)
+        throw new Error('Référence BCE rejetée');
+      points.push({date,value:v});
+    }
+    const dates=quotes.USD.map(p=>p.date);
+    if(dates.length<2||dates.length>20||Date.parse(today)-Date.parse(dates.at(-1))>8*day||
+      Object.values(quotes).some(pts=>pts.length!==dates.length||pts.some((p,i)=>p.date!==dates[i])))
+      throw new Error('Calendriers BCE incomplets');
+    return quotes;
+  }
+  function updateFX(snapshot,raw,now){
+    const quotes=parseECB(raw,now.slice(0,10));
+    const as_of=quotes.USD.at(-1).date;
+    const history={...snapshot.history},metrics=snapshot.metrics.slice();
+    for(const [code,rows] of Object.entries(quotes)){
+      const key='fx_eur'+code.toLowerCase(),i=metrics.findIndex(m=>m.id===key);
+      if(i<0||metrics[i].as_of>as_of||history[key]?.at(-1)?.date>as_of)
+        throw new Error('Relevé BCE antérieur ou série inconnue');
+      history[key]=[...new Map([...(history[key]||[]),...rows].map(p=>[p.date,p])).values()]
+        .sort((a,b)=>a.date.localeCompare(b.date));
+      const prev=history[key].at(-2),latest=rows.at(-1);
+      const adjacent=Date.parse(as_of)-Date.parse(prev.date)<=5*day;
+      metrics[i]={...metrics[i],as_of,value:latest.value,
+        change:adjacent?Number((latest.value-prev.value).toFixed(6)):null,
+        comparison:adjacent?'vs relevé précédent':'intervalle trop long'};
+    }
+    const src={...snapshot.sources.ecb_daily,status:'ok',checked_at:now,last_success_at:now,as_of,direct:true};
+    return {...snapshot,history,metrics,sources:{...snapshot.sources,ecb_daily:src}};
+  }
+
+  function unpackSnapshot(s) {
+    function restore(rows) {
+      if (!rows?.daySteps) return rows;
+      const out=[], values=rows.daySteps;
+      if (!Array.isArray(values)||values.length%2)throw new Error('Archive de dates incomplète');
+      let d=0;
+      for(let i=0;i<values.length;i+=2){
+        if(!Number.isInteger(values[i])||values[i]<=0||!finite(values[i+1]))throw new Error('Point illisible');
+        d+=values[i];
+        out.push({date:new Date(d*day).toISOString().slice(0,10),value:values[i+1]});
+      }
+      return out;
+    }
+    const history={};
+    for(const [k,v] of Object.entries(s.history)){
+      history[k]=k==='oil_prices'?Object.fromEntries(Object.entries(v).map(([leg,a])=>[leg,restore(a)])):restore(v);
+    }
+    return {...s,history};
+  }
+  function marketSpreads(h) {
+    const legs=h.oil_prices||{};
+    const premium=paired(legs.brent,legs.wti);
+    const products=paired(h.price_usgc_diesel,h.price_usgc_regular);
+    const productMap=new Map(products.map(p=>[p.date,p]));
+    const refining=[];
+    for (const p of clean(legs.wti)){
+      const pair=productMap.get(p.date);
+      if(!pair)continue;
+      const s={crude:p.value,gasoline:pair.right,diesel:pair.left};
+      const value=crack({...s,basis:0,variable:0}).gross;
+      refining.push({date:p.date,value,...s});
+    }
+    const ttfUSD=(h.ttf_monthly||[]).map(r=>({date:r.date,value:r.usd_mmbtu}));
+    const gas=paired(ttfUSD,h.pink_henry);
+    return {premium,refining,gas,products:products.map(p=>({...p,value:p.value*42}))};
+  }
+  // Accept one observation per ISO date. No file storage, HTML or dynamic evaluation.
+  function readLocalSeries(raw,pair,today){
+    const rows=raw.trim().split(/\r?\n/);
+    if(raw.length>150000||rows.length<2||rows.length>3000)throw new Error('Entre 2 et 3 000 lignes attendues.');
+    const points=[];
+    for (const [i,row] of rows.entries()){
+      const [date,...fields]=row.trim().split(/[\t ;]+/);
+      if(!validDay(date)||date>today||(i&&date<=points.at(-1).date))
+        throw new Error('Ligne '+(i+1)+' · date invalide, future, en double ou désordonnée.');
+      if(fields.length!==(pair?2:1)||fields.some(s=>!/^[-+]?\d+(?:[.,]\d+)?$/.test(s)))
+        throw new Error('Ligne '+(i+1)+' · vérifier les colonnes et les nombres.');
+      const [left,right]=fields.map(s=>requireRange(Number(s.replace(',','.')),-1e6,1e6,'Prix'));
+      points.push(pair?{date,value:left-right,left,right}:{date,value:left});
+    }
+    return points;
+  }
   function sourceFor(id) {
     const direct={price_henry:'henry',price_ttf:'ttf_ngp',oil_norway_liquids:'norway',
       power_forecast_fr:'entsoe_fr',power_forecast_de:'entsoe_de'};
@@ -202,6 +296,10 @@
         if(!Array.isArray(rows) || rows.some((p,i)=>key==='power_fr'?
           !finite(Date.parse(p?.at))||!finite(p.load)||p.load<5000||p.load>120000||Date.parse(p.at)>now+300000:
           !validDay(p?.date)||!finite(p.value)||(i>0&&p.date<=rows[i-1].date)||
+          (key.startsWith('fx_eur')&&(p.value<=0||p.value>400))||
+          (key.startsWith('pink_')&&(p.value<=0||p.value>200000||!p.date.endsWith('-01')))||
+          (key.startsWith('price_usgc_')&&(p.value<0||p.value>20))||
+          (key==='price_henry'&&(p.value< -20||p.value>250))||
           Date.parse(p.date)>now+(key==='power_prices_daily'?2:1)*day||
           (['gas_fr','gas_eu'].includes(key)&&(p.value<0||p.value>100)))) {
           throw new Error('Historique invalide');
@@ -242,14 +340,26 @@
       next.sources.rte_power={...current.sources.rte_power,status:'error',message:'Observation RTE antérieure'};
       for(const [k,m] of values)if(m.sector==='power'&&!k.startsWith('power_forecast_'))values.delete(k);
     }
+    const keepFX=current.sources.ecb_daily?.direct && (!next.sources.ecb_daily?.as_of||
+      next.sources.ecb_daily.as_of<current.sources.ecb_daily.as_of||
+      (next.sources.ecb_daily.as_of===current.sources.ecb_daily.as_of&&
+      Date.parse(current.sources.ecb_daily.checked_at)>Date.parse(next.sources.ecb_daily.checked_at)));
+    if(keepFX){
+      next.sources.ecb_daily=current.sources.ecb_daily;
+      for(const m of current.metrics.filter(m=>m.id.startsWith('fx_eur'))){
+        next.history[m.id]=current.history[m.id];
+        values.set(m.id,m);
+      }
+    }
+    const nativeKey=k=>/^(fx_eur|pink_|price_usgc_|price_henry$)/.test(k);
     for(const m of current.metrics){
       const incoming=values.get(m.id);
-      if(!incoming && !/^(?:gas_(fr|eu)|lng_|power_|price_ttf|metal_yoy_)/.test(m.id) &&
+      if(!incoming && !nativeKey(m.id) && !/^(?:gas_(fr|eu)|lng_|power_|price_ttf|metal_yoy_)/.test(m.id) &&
          !['oil_gasoline_supplied','oil_utilization'].includes(m.id))throw new Error('Mesure requise absente');
       if(incoming && incoming.unit!==m.unit) throw new Error('Unité modifiée');
       if((retainedPower&&m.sector==='power'&&!m.id.startsWith('power_forecast_'))||
          (incoming && incoming.as_of<m.as_of && !m.id.startsWith('power_forecast_'))||
-         (m.id.startsWith('metal_yoy_')&&!incoming)||
+         ((m.id.startsWith('metal_yoy_')||nativeKey(m.id))&&!incoming)||
          (m.source_key===m.id && /^(oil_|price_)/.test(m.id) && !incoming)){
         values.set(m.id,m);
         if(m.source_key && !next.sources[m.source_key])next.sources[m.source_key]=current.sources[m.source_key];
@@ -262,11 +372,20 @@
       if (key==='oil_prices'){
         h[key] ||= {};
         for(const leg of ['brent','wti'])h[key][leg]=combine(prev[key]?.[leg],h[key][leg]);
-      }else if(key!=='power_fr'&&(h[key]||/^(oil_|metal_yoy_)/.test(key))) h[key]=combine(prev[key],h[key]);
+      }else if(key!=='power_fr'&&(h[key]||nativeKey(key)||/^(oil_|metal_yoy_)/.test(key))) h[key]=combine(prev[key],h[key]);
+    }
+    // An older collector may still publish only the latest Henry Hub spot.
+    for(const [key,m] of values){
+      if(!nativeKey(key))continue;
+      if(!h[key])h[key]=[];
+      const stamp=m.as_of.length===7?m.as_of+'-01':m.as_of;
+      const last=h[key].at(-1);
+      if(!last||last.date<stamp)h[key].push({date:stamp,value:m.value});
+      else if(last.date!==stamp||Math.abs(last.value-m.value)>1e-6)throw new Error('Désaccord prix et historique');
     }
     return reconcile({...next,metrics:[...values.values()]});
   }
-  const api={gas,power,metal,crack,lng,curve,clean,paired,stats,delta,physicalContext,activeDelivery,checkSnapshot,
+  const api={parseECB,updateFX,unpackSnapshot,marketSpreads,readLocalSeries,gas,power,metal,crack,lng,curve,clean,paired,stats,delta,physicalContext,activeDelivery,checkSnapshot,
     reconcile,mergeSnapshot,sourceFor};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else window.DeskMath=api;

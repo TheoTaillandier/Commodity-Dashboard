@@ -60,34 +60,53 @@
   </section>
   <section class="page" id="markets" hidden>
     <div class="market-shell">
-    <div class="market-intro"><div><div class="eyebrow">INSTRUMENTS</div><h1>Marchés &amp; publications</h1><p>Les widgets dépendent du fournisseur. Les observations publiées restent lisibles hors ligne.</p></div><div class="market-update"><span id="market-updated">Instantané embarqué</span><button type="button" id="market-refresh">Rafraîchir ↻</button></div></div>
-    <div class="section-title"><h2>Cotations indicatives</h2><span>Fournisseur externe · horaire & délai via le lien source</span></div>
-    <div class="live-strip" id="live-strip" aria-label="Cotations indicatives"></div>
-    <div class="live-caption">CFD et change indicatifs OANDA / Capital.com · affichage TradingView. Les prix physiques publiés sont séparés ci-dessous.</div>
-    <div class="market-brief" id="market-brief" aria-label="Trois faits à surveiller"></div>
+    <div class="market-intro">
+      <div><h1>Marchés &amp; spreads</h1><p>Δ depuis le relevé précédent · spots et change différés · moyennes sur mois terminés</p></div>
+      <div class="market-update"><span id="market-updated">Instantané embarqué</span><button type="button" id="market-refresh">Rafraîchir ↻</button></div>
+    </div>
+    <div id="market-sync-note" role="status"></div>
+    <div id="market-strip" aria-label="Dix repères de prix"></div>
     <main class="market-grid">
-      <section class="card chart">
-        <div class="bar"><h2 id="market-chart-title">Brent · indicatif OANDA</h2><a id="market-chart-link" href="https://www.tradingview.com/symbols/BCOUSD/?exchange=OANDA" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a></div>
+      <section class="card market-lens">
+        <div class="bar"><h2 id="market-chart-title">Prix publiés</h2><a id="market-chart-link" target="_blank" rel="noopener noreferrer">Source ↗</a></div>
         <div class="chart-groups" id="chart-groups" aria-label="Catégorie de marché"></div>
         <div class="chart-picks" id="chart-picks" aria-label="Choisir le graphique"></div>
-        <div class="chart-mode" aria-label="Source du graphique"><button type="button" class="active" id="chart-live-mode" aria-pressed="true">En séance</button><button type="button" id="chart-history-mode" aria-pressed="false">Historique publié</button><span id="chart-mode-note">Cotation indicative du fournisseur</span></div>
-        <div class="native-market-chart" id="market-native-chart" hidden></div>
-        <div class="widget" id="market-chart"><p class="empty">Chargement de TradingView…</p></div>
-        <div class="caption" id="market-chart-caption">Instrument, unité et accès fournisseur.</div>
+        <div class="market-subhead">
+          <div class="focus-numbers" id="market-values"></div>
+          <div id="market-windows" class="segment" aria-label="Période affichée"></div>
+        </div>
+        <div id="market-native-chart"></div>
+        <div id="market-caption" class="fineprint"></div>
+        <div id="market-stats"></div>
+        <div id="market-reading"></div>
       </section>
       <aside class="right">
-        <section class="card watch">
-          <div class="bar"><h2>Repères publiés</h2><small>Source et date</small></div>
-          <div class="watch-list" id="watch-list"></div>
-          <div class="caption">Le spot EIA décrit le marché physique avec un délai de publication. Le NGP TTF est un indice spot pondéré.</div>
-        </section>
         <section class="card calendar">
-          <div class="bar"><h2>Les prochains rendez-vous</h2><small>Heure de Paris</small></div>
+          <div class="bar"><h2>Prochaines publications</h2><small>Heure de Paris</small></div>
           <div class="agenda" id="agenda"></div>
           <div class="release-list" id="release-list"><h3>Dernières publications vérifiées</h3></div>
         </section>
+        <section class="card" id="market-form">
+          <details id="local-panel">
+            <summary>Importer une série Excel</summary>
+            <form id="local-form" autocomplete="off">
+              <label>Marché<select id="local-type"></select></label>
+              <label>Source et produit<input type="text" id="local-source" maxlength="70" required placeholder="Source, contrat, échéance…"></label>
+              <label id="local-hint" for="local-data"></label>
+              <textarea id="local-data" rows="4" maxlength="150000" required spellcheck="false" autocorrect="off"></textarea>
+              <p>2 à 3 000 dates croissantes AAAA-MM-JJ, sans en-tête. Colonnes séparées par une tabulation, un espace ou un point-virgule. Utiliser uniquement des données autorisées, de même livraison et même heure de coupe.</p>
+              <button type="submit" class="button">Tracer</button> <button class="button" type="button" id="clear-local">Effacer</button>
+              <p id="local-status" role="status">Une série en mémoire, effacée au rechargement. Aucun envoi ni export.</p>
+            </form>
+          </details>
+          <details id="contracts">
+            <summary>Références des contrats</summary>
+            <div id="exchange-links"></div>
+          </details>
+        </section>
       </aside>
     </main>
+    <div class="market-brief" id="market-brief" aria-label="Trois faits à surveiller"></div>
     <div class="card market-power-pulse"><div><div class="eyebrow">POWER FR · REPÈRE DE MARCHÉ</div><h2>Électricité française</h2><p id="market-power-note">Prix day-ahead en attente.</p></div><div class="market-power-stats"><div><small>Livraison en cours</small><strong id="market-power-now">—</strong></div><div><small>Demain · moyenne</small><strong id="market-power-tomorrow">—</strong></div></div><a href="#power" data-open="power">Analyser ↗</a></div>
     <section class="market-context"><h2>Gaz européen & GNL</h2><div class="price-links" id="gas-prices"></div><details class="market-more"><summary>Autres fondamentaux datés · <a href="#physical" data-open="physical">analyser ↗</a></summary><div class="mini-grid" id="mini-grid"></div></details></section>
     </div>
@@ -162,7 +181,7 @@
     </main>
   </section>
 
-<footer class="footer"><span>Commodity Cockpit · faits datés, interprétations conditionnelles.</span><details><summary>Sources, méthode & fréquence</summary><p>EIA · GIE · USDA · USGS · RTE · ENTSO-E · Energy-Charts · Banque mondiale / BCE. Les widgets TradingView suivent leur propre délai. Collecte programmée toutes les deux heures, avec retards possibles : l’heure effective est affichée. Power tente aussi une lecture directe. Hors connexion, l’instantané reste daté.</p><a href="https://github.com/TheoTaillandier/Commodity-Dashboard/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">Méthodologie complète ↗</a></details></footer>
+<footer class="footer"><span>Commodity Cockpit · faits datés, interprétations conditionnelles.</span><details><summary>Sources, méthode & fréquence</summary><p>EIA · GIE · USDA · USGS · RTE · ENTSO-E · Energy-Charts · Banque mondiale / BCE. Les graphiques sont calculés localement. Les dates de mesure et les dates de contrôle figurent dans les vues et le registre. La collecte programmée peut avoir du retard. Power tente aussi une lecture directe. Hors connexion, l’instantané reste daté.</p><p>U.S. Energy Information Administration · prix spot et statistiques à la date indiquée. Banque centrale européenne · cours de référence et conversions calculées. The World Bank · Commodity Prices, Pink Sheet, moyennes et variations calculées · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · <a href="https://www.worldbank.org/ext/en/legal/terms-conditions/datasets" target="_blank" rel="noopener noreferrer">Conditions et attribution</a>. Sources selon la série, notamment Bloomberg Finance L.P., USDA, ICCO, ICO, Kitco, FMI, LME, Thomson Reuters Datastream, Platts Metals Week et World Gas Intelligence.</p><a href="https://github.com/TheoTaillandier/Commodity-Dashboard/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">Méthodologie complète ↗</a></details></footer>
 
   <script id="snapshot-data" type="application/json">__SNAPSHOT__</script>
   <script id="power-history-data" type="application/json">__POWER_HISTORY__</script>

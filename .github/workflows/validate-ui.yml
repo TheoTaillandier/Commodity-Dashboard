@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'app/**'
+      - 'index2.html'
       - 'data/*_reference.json'
       - 'scripts/**'
       - 'tests/**'
@@ -32,6 +33,7 @@ jobs:
           pip install -r requirements.txt
           python -m unittest discover -s tests -v
           python scripts/build_dashboard.py
+          test -s index2.html
           for f in app/*.js; do node --check "$f"; done
           npm test
       - name: Installer le navigateur de vérification
@@ -44,15 +46,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: commodity-desk-preview
-          path: index.html
+          path: index2.html
           retention-days: 7
-      - name: Observer les accès réels aux widgets externes
-        id: provider
-        continue-on-error: true
-        run: npm run test:live
-      - name: Signaler une indisponibilité du fournisseur
-        if: steps.provider.outcome == 'failure'
-        run: echo "::warning::Cotations externes non vérifiées. Consulter le rapport du fournisseur."
       - uses: actions/upload-artifact@v4
         if: always()
         with:

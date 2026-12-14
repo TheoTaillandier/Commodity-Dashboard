@@ -79,7 +79,7 @@ test('per-zone precedence, coverage and newer snapshot safety',()=>{
   assert.throws(()=>M.checkSnapshot(duplicate,Date.parse(old.generated_at)));
 });
 test('compiled archives decode exactly, including each hole and every field',()=>{
-  const html=fs.readFileSync('index.html','utf8');
+  const html=fs.readFileSync('index2.html','utf8');
   function embedded(id){return JSON.parse(html.split('id="'+id+'" type="application/json">')[1].split('</script>')[0]);}
   assert.deepEqual(power.unpackPrices(embedded('power-price-data')),JSON.parse(fs.readFileSync('data/power_prices.json')));
   assert.deepEqual(power.unpackRte(embedded('power-history-data')),JSON.parse(fs.readFileSync('data/power_fr.json')));
@@ -98,4 +98,53 @@ test('physical comparisons use exact lags and distinguish stock from throughput'
   assert.match(M.physicalContext({points,id:'crude'},data),/14 M bbl/);
   data.oil_imports[0].date='2026-12-07';
   assert.doesNotMatch(M.physicalContext({points,id:'crude'},data),/14 M bbl/);
+});
+
+test('native curves match every input date and value. No hidden widget code',()=>{
+  const {execFileSync}=require('node:child_process');
+  const html=fs.readFileSync('index2.html','utf8');
+  assert.doesNotMatch(html,/tradingview|tvwdb|<iframe|<script\s+src/i);
+  const packed=JSON.parse(html.split('id="snapshot-data" type="application/json">')[1].split('</script>')[0]);
+  const raw=JSON.parse(execFileSync('python',['-c',
+    'from scripts.build_dashboard import load_snapshot; import json; print(json.dumps(load_snapshot()))'],
+    {encoding:'utf8',maxBuffer:12e6}));
+  assert.deepEqual(M.unpackSnapshot(packed),raw);
+  assert.throws(()=>M.unpackSnapshot({history:{x:{daySteps:[2,120,0,180]}}}));
+});
+test('same-day refining economics and same-month US gas basis in original currency',()=>{
+  const p=(d,value)=>({date:'2026-01-0'+d,value});
+  const h={oil_prices:{wti:[p(1,85),p(3,83)]},price_usgc_regular:[p(1,2),p(2,2.1)],
+    price_usgc_diesel:[p(1,2.5),p(3,3)],ttf_monthly:[{...p(1,30),usd_mmbtu:10}],pink_henry:[p(1,2)]};
+  const v=M.marketSpreads(h);
+  assert.equal(v.refining.length,1);near(v.refining[0].value,6);
+  near(v.products[0].value,21);near(v.gas[0].value,8);
+  delete h.ttf_monthly[0].usd_mmbtu;
+  assert.equal(M.marketSpreads(h).gas.length,0);
+});
+test('pasted observations are strictly ordered, dated and finite. Negative basis accepted',()=>{
+  const parse=v=>M.readLocalSeries(v,true,'2026-12-14');
+  const input='2026-12-12\t1,5\t1\n2026-12-13;0.2;1.2';
+  near(parse(input)[1].value,-1);
+  for(const s of ['2026-12-13 0 0','2026-12-14 <script> 1','2026-12-14 3','2026-12-15 2 1',
+                  '2026-12-14 1 2 3','2026-12-14 NaN 1','2026-12-14 1e4 2']){
+    assert.throws(()=>parse(input+'\n'+s));
+  }
+  assert.throws(()=>parse('2026-02-29 1 2\n2026-03-01 1 2'));
+  assert.equal(M.readLocalSeries('2026-10-30 -3.2\n2026-10-31 0',false,'2026-11-01')[0].value,-3.2);
+});
+test('ECB daily refresh requires all three aligned currencies and rejects regressions',()=>{
+  const header='KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE,OBS_STATUS,OBS_CONF';
+  const lines=Object.entries({USD:1.2,GBP:.85,JPY:170}).flatMap(([c,v])=>[7,8].map(d=>
+    'EXR.D.'+c+'.EUR.SP00.A,D,'+c+',EUR,SP00,A,2026-12-0'+d+','+v+',A,F'));
+  const csv=[header,...lines].join('\r\n'),today='2026-12-08';
+  const snapshot={history:{},sources:{},metrics:['usd','gbp','jpy'].map(c=>({id:'fx_eur'+c,as_of:'2026-12-07'}))};
+  const s=M.updateFX(snapshot,csv,today+'T17:00:00Z');
+  near(s.history.fx_eurjpy.at(-1).value,170);
+  assert.equal(snapshot.metrics[0].as_of,'2026-12-07');
+  assert.equal(s.metrics[0].as_of,'2026-12-08');
+  for(const v of [csv.replace('1.2','2e5'),csv.replace('SP00','INVALID'),csv.replace('USD,EUR','USD,GBP'),
+    csv.replace(',A,F',',M,F'),csv.split('\r\n').slice(0,-1).join('\n'),csv+'\n'+lines[0]]){
+    assert.throws(()=>M.parseECB(v,today));
+  }
+  assert.throws(()=>M.updateFX(s,csv.replaceAll('-07,','-06,').replaceAll('-08,','-07,'),today+'T18:00:00Z'));
 });

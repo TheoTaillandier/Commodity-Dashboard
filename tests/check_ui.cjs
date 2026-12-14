@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const http=require('node:http');
 
 (async()=>{
-  const html=await fs.readFile(path.resolve('index.html'));
+  const html=await fs.readFile(path.resolve('index2.html'));
   const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url='http://127.0.0.1:'+server.address().port;
@@ -23,39 +23,43 @@ const http=require('node:http');
       await page.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.locator('[data-page=markets]').click();
-      assert.equal(await page.locator('#live-strip .live-tile').count(),10,'Five original quotes and five additional commodities');
-      assert.deepEqual(await page.locator('#live-strip .live-title span').allTextContents(),
-        ['Brent','WTI','Gaz US','Or','EURUSD','Blé US','Maïs US','Café','Cacao','Aluminium']);
+      const tiles=page.locator('#market-strip .market-quote');
+      assert.equal(await tiles.count(),10);
+      assert.deepEqual(await page.locator('.quote-head b').allTextContents(),
+        ['Brent','WTI','Henry Hub','Or','EUR/USD','Blé US','Maïs US','Café','Cacao','Aluminium']);
       if(viewport.width===1440){
-        const positions=await page.locator('#live-strip .live-tile').evaluateAll(tiles=>tiles.map(tile=>{
-          const box=tile.getBoundingClientRect();return {top:box.top,left:box.left};}));
-        assert.ok(positions.slice(0,5).every(p=>p.top===positions[0].top),'Five cards in the first row');
-        assert.ok(positions.slice(5).every(p=>p.top===positions[5].top),'Five cards in the second row');
-        assert.ok(positions[5].top>positions[0].top,'New commodities are below the original five');
+        const top=await tiles.evaluateAll(items=>items.map(t=>t.getBoundingClientRect().top));
+        assert.equal(new Set(top).size,2);
+        assert.equal(top[0],top[4]);assert.equal(top[5],top[9]);
       }
-      await page.getByRole('button',{name:'Historique publié',exact:true}).click();
-      assert.ok(await page.locator('#market-native-chart svg').count(),'Market native fallback chart');
-      await page.locator('#chart-live-mode').click();
-      await page.locator('#live-strip').getByRole('button',{name:'Afficher le graphique Aluminium',exact:true}).click();
-      assert.ok((await page.locator('#market-chart-title').innerText()).includes('Aluminium indicatif'),'Quote opens its actual CFD graph');
+      for(const tile of await tiles.all()){
+        await tile.click();
+        assert.equal(await tile.getAttribute('aria-pressed'),'true');
+        assert.equal(await tile.locator('strong').innerText(),await page.locator('#market-values strong').innerText());
+      }
       for(const [group,names] of Object.entries({
-        'Énergie':['Brent','WTI','Gaz US','TTF','LNG JKM'],
-        'Métaux':['Cuivre LME','Aluminium LME','Or','Cuivre indicatif','Aluminium indicatif'],
-        'Agriculture':['Blé US','Blé France','Maïs US','Maïs France','Café','Cacao','Blé indicatif','Maïs indicatif','Café indicatif','Cacao indicatif'],
-        'FX':['EURUSD','EURGBP','EURJPY']
+        'Énergie':['Brent','WTI','Henry Hub','TTF','Essence USGC','Diesel USGC','Henry Hub mensuel'],
+        'Métaux':['Cuivre','Aluminium','Nickel','Zinc','Or'],
+        'Agriculture':['Blé US','Maïs US','Café','Cacao'],
+        'FX':['EUR/USD','EUR/GBP','EUR/JPY'],
+        'Spreads':['Crack 3-2-1','Brent − WTI','Diesel − essence','TTF − Henry Hub']
       })){
         await page.locator('#chart-groups').getByRole('button',{name:group,exact:true}).click();
         for(const name of names){
           await page.locator('#chart-picks').getByRole('button',{name,exact:true}).click();
-          assert.ok((await page.locator('#market-chart-title').innerText()).includes(name),'Selected instrument remains identified');
-          assert.ok((await page.locator('#market-chart-link').getAttribute('href')).includes('symbol='),'Exact source symbol is accessible');
-          assert.equal(await page.locator('#chart-picks [aria-pressed="true"]').count(),1,'One selected instrument');
+          assert.ok((await page.locator('#market-chart-title').innerText()).includes(name));
+          const href=await page.locator('#market-chart-link').getAttribute('href');
+          assert.match(href,/^https:\/\/www\.(eia\.gov|worldbank\.org|ecb\.europa\.eu)\//);
+          assert.equal(await page.locator('#chart-picks [aria-pressed="true"]').count(),1);
+          assert.equal(await page.locator('#market-native-chart svg path').count(),1,name+' native historical chart');
+          assert.doesNotMatch(await page.locator('.market-lens').innerText(),/NaN|undefined|Infinity/);
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
         }
       }
+      assert.equal(await page.locator('iframe,script[src]').count(),0);
       await page.locator('#chart-groups').getByRole('button',{name:'Énergie',exact:true}).click();
       await page.locator('#chart-picks').getByRole('button',{name:'TTF',exact:true}).click();
-      await page.locator('#chart-history-mode').click();
-      assert.ok((await page.locator('#market-native-chart').innerText()).includes('moyennes mensuelles'),'TTF fallback is monthly, never live');
+      assert.match(await page.locator('#market-chart-title').innerText(),/mensuelle/);
       await page.locator('#chart-picks').getByRole('button',{name:'Brent',exact:true}).click();
       for(const tab of ['markets','physical','power']){
         await page.locator('[data-page="'+tab+'"]').click();
@@ -79,7 +83,7 @@ const http=require('node:http');
             const positions=await page.evaluate(()=>['seasonal-physical','comparison-chart','oil-stock-seasonal'].map(id=>document.getElementById(id).getBoundingClientRect().top));
             assert.ok(positions[0]<positions[1]&&positions[1]<positions[2],'Brent annual, Brent/WTI, stocks order');
             const weekly=await page.evaluate(()=>{
-              const rows=JSON.parse(document.getElementById('snapshot-data').textContent).history.oil_crude;
+              const rows=window.DeskMath.unpackSnapshot(JSON.parse(document.getElementById('snapshot-data').textContent)).history.oil_crude;
               const years=[...document.querySelectorAll('#oil-stock-seasonal .seasonal-legend button b')].map(e=>e.textContent);
               const dates=years.map(y=>rows.filter(p=>p.date.startsWith(y)&&!p.date.endsWith('02-29')).map(p=>p.date));
               const anchor=rows.at(-1).date.slice(4);

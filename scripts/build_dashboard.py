@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 import tempfile
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from scripts import eia, metals
+from scripts import eia, metals, markets
 
 
 
@@ -37,7 +37,27 @@ def load_snapshot(root: Path = ROOT) -> dict:
                              for key, value in previous.items()}} if isinstance(previous, dict) else combine(previous, current)
         for name, source in archive.get("sources", {}).items():
             snapshot.setdefault("sources", {}).setdefault(name, source)
-    return metals.seed(eia.seed(snapshot, root), root)
+    return markets.seed(metals.seed(eia.seed(snapshot, root), root), root)
+
+
+def pack_snapshot(snapshot):
+    """Delta encode dates of simple observations. No rounding, filling or interpolation."""
+    def encode(rows):
+        if not isinstance(rows, list) or not rows or any(set(p) != {"date", "value"} for p in rows):
+            return rows
+        last = date(1970, 1, 1)
+        pairs = []
+        for point in rows:
+            d = date.fromisoformat(point["date"])
+            if d.isoformat() != point["date"] or d <= last:
+                raise ValueError("Invalid daily archive order")
+            pairs.extend([(d-last).days, point["value"]])
+            last = d
+        return {"daySteps": pairs}
+    data = {}
+    for key, rows in snapshot.get("history", {}).items():
+        data[key] = {k:encode(v) for k,v in rows.items()} if key == "oil_prices" else encode(rows)
+    return {**snapshot, "history": data}
 
 
 def pack_prices(prices):
@@ -81,9 +101,9 @@ def build_dashboard(root: Path = ROOT) -> Path:
         return "\n".join((root / "app" / path).read_text(encoding="utf-8") for path in names)
 
     inputs = {
-        "/*__STYLES__*/": bundle(["styles.css", "desk.css"]),
-        "/*__APP__*/": bundle(["power_metrics.js", "analytics.js", "desk.js", "scenarios.js", "cockpit.js"]),
-        "__SNAPSHOT__": encode_json(load_snapshot(root)),
+        "/*__STYLES__*/": bundle(["styles.css", "desk.css", "markets.css"]),
+        "/*__APP__*/": bundle(["power_metrics.js", "analytics.js", "desk.js", "scenarios.js", "markets.js", "cockpit.js"]),
+        "__SNAPSHOT__": encode_json(pack_snapshot(load_snapshot(root))),
         "__POWER_HISTORY__": encode_json(pack_rte(json.loads((root / "data/power_fr.json").read_text(encoding="utf-8")))),
         "__POWER_PRICES__": encode_json(pack_prices(json.loads((root / "data/power_prices.json").read_text(encoding="utf-8")))),
     }
@@ -95,12 +115,13 @@ def build_dashboard(root: Path = ROOT) -> Path:
                   lambda match: inputs[match.group()], template)
     if "</script" in inputs["/*__APP__*/"].lower() or "</style" in inputs["/*__STYLES__*/"].lower():
         raise ValueError("Source contains an unsafe inline closing tag")
-    output = root / "index.html"
+    output = root / "index2.html"
     # Never leave a half-written dashboard if the build is interrupted.
     with tempfile.NamedTemporaryFile("w", dir=root, suffix=".html", delete=False,
                                      encoding="utf-8") as handle:
         handle.write(html)
         temporary = Path(handle.name)
+    temporary.chmod(0o644)
     temporary.replace(output)
     return output
 

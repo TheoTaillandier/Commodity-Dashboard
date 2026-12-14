@@ -26,19 +26,20 @@ SPECS = {
     "oil_gasoline_supplied": ("WGFUPUS2", "Essence finie · product supplied US", "M bbl/j", 0, 16),
 }
 UNITS = {"%": "(Percent)", "M bbl": "(Thousand Barrels)", "M bbl/j": "(Thousand Barrels per Day)",
-         "$/bbl": "(Dollars per Barrel)"}
+         "$/bbl": "(Dollars per Barrel)", "$/gal": "(Dollars per Gallon)",
+         "$/MMBtu": "(Dollars per Million Btu)"}
 
 
 def url(key):
     return BASE + SPECS[key][0] + ("d" if key.startswith("price_") else "w") + ".xls"
 
 
-def parse_sheet(sheet, datemode, key, today):
-    code, label, unit, low, high = SPECS[key]
+def validated_prices(sheet, datemode, spec, today):
+    code, _, unit, low, high = spec
     if (sheet.cell_value(1, 0) != "Sourcekey" or sheet.cell_value(1, 1) != code
             or sheet.cell_value(2, 0) != "Date" or not sheet.cell_value(2, 1).strip().endswith(UNITS[unit])):
         raise ValueError(f"{code} unexpected identifier or unit")
-    daily = unit == "$/bbl"
+    daily = unit.startswith("$/")
     start = date(today.year - 3, 1, 1)
     points = {}
     for i in range(3, sheet.nrows):
@@ -55,17 +56,24 @@ def parse_sheet(sheet, datemode, key, today):
     dates = sorted(points)
     if len(dates) < 52 or (today - dates[-1]).days > (12 if daily else 18):
         raise ValueError(f"{code} stale or incomplete")
-    current, previous = dates[-1], dates[-2]
-    weekly_pair = current - previous == timedelta(days=7)
-    metric = dict(id=key, sector="oil", label=label, unit=unit, value=points[current],
-                  change=round(points[current] - points[previous], 3) if daily or weekly_pair else None,
+    return [{"date": d.isoformat(), "value": points[d]} for d in dates]
+
+
+def parse_sheet(sheet, datemode, key, today):
+    code, label, unit, *_ = SPECS[key]
+    daily = unit.startswith("$/")
+    observations = validated_prices(sheet, datemode, SPECS[key], today)
+    current, previous = observations[-1], observations[-2]
+    weekly_pair = date.fromisoformat(current["date"]) - date.fromisoformat(previous["date"]) == timedelta(days=7)
+    metric = dict(id=key, sector="oil", label=label, unit=unit, value=current["value"],
+                  change=round(current["value"] - previous["value"], 3) if daily or weekly_pair else None,
                   comparison="vs observation précédente" if daily else "sur 1 semaine" if weekly_pair else "semaine manquante",
-                  as_of=current.isoformat(), source="EIA · " + code, url=url(key), source_key=key,
+                  as_of=current["date"], source="EIA · " + code, url=url(key), source_key=key,
                   detail={"oil_gasoline_supplied": "Proxy de demande intérieure, hors ventes finales mesurées",
                           "oil_utilization": "Entrées brutes de distillation / capacité opérable",
                           "oil_crude": "Hors réserve stratégique"}.get(key, "Spot FOB différé" if daily else "WPSR"))
     return {"as_of": metric["as_of"], "metrics": [metric], "url": url(key), "provenance": metric["source"],
-            "points": [{"date": d.isoformat(), "value": points[d]} for d in dates]}
+            "points": observations}
 
 
 def parse(raw, key, today):

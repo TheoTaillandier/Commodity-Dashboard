@@ -33,12 +33,12 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from scripts import eia, metals
+from scripts import eia, metals, markets
 
 SNAPSHOT = ROOT / "data" / "snapshot.json"
 POWER_HISTORY = ROOT / "data" / "power_fr.json"
 POWER_PRICES = ROOT / "data" / "power_prices.json"
-HTML = ROOT / "index.html"
+HTML = ROOT / "index2.html"
 README = ROOT / "README.md"
 
 OIL_URL = "https://ir.eia.gov/wpsr/table4.csv"
@@ -1281,7 +1281,7 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
     history = previous.get("history", {}).copy()
     stories = previous.get("stories", [])
     for key in ("oil", "oil_flows", "oil_history", "oil_price_history", "gas", "wasde", "crop_progress", "news", "norway",
-                "brent", "wti", "henry", "gie", "gie_fr", "alsi", "alsi_fr",
+                "brent", "wti", *markets.FEEDS, "gie", "gie_fr", "alsi", "alsi_fr",
                 "rte_power", "entsoe_fr", "entsoe_de", "power_price_fr", "power_price_de", "power_price_be", "power_price_it_north",
                 "power_seasonal", "ttf_monthly", "metals_monthly", "ttf_ngp", "cereobs", "coffee", "cocoa"):
         result = results.get(key)
@@ -1346,8 +1346,8 @@ def build_snapshot(previous: dict, results: dict, now: datetime) -> dict:
             if key.startswith("entsoe_") or item["as_of"] >= values.get(item["id"], {}).get("as_of", ""):
                 values[item["id"]] = dict(item, source_key=key)
         since = comparison_start(now.date()).isoformat()
-        if key == "metals_monthly":
-            for name, points in result["series"].items():
+        if key == "metals_monthly" or key in markets.FEEDS:
+            for name, points in result.get("series", {}).items():
                 history[name] = eia.merge(history.get(name, []), points, since)
         if key == "oil_history":
             history["oil_crude"] = eia.merge(history.get("oil_crude", []), result["points"], since)
@@ -1474,7 +1474,13 @@ def main() -> None:
     for name in eia.SPECS:
         if due_eia(name, previous, now):
             tasks[name] = lambda key=name: eia.parse(fetch(eia.url(key)), key, now.date())
-    tasks["henry"] = lambda: parse_eia_spot(fetch(EIA_GAS_SPOT_URL), "henry", now.date())
+    for feed in markets.SPOT:
+        if markets.due(feed, previous, now):
+            tasks[feed] = lambda name=feed: markets.spot(fetch(markets.spot_url(name)), name, now.date())
+    if markets.due("ecb_daily", previous, now):
+        tasks["ecb_daily"] = lambda: markets.fx(fetch(markets.ECB_URL), now.date())
+    if markets.due("pink_monthly", previous, now):
+        tasks["pink_monthly"] = lambda: markets.pink(xlsx_rows(workbook(), "Monthly Prices"), now.date())
     tasks["rte_power"] = lambda: parse_rte_power(fetch_rte_history(), now)
     for zone in POWER_PRICE_ZONES:
         tasks["power_price_" + zone] = lambda code=zone: parse_power_price(fetch_power_price(code, now), code, now)
@@ -1500,6 +1506,14 @@ def main() -> None:
             except Exception as error:
                 results[key] = error
                 print(f"{key}: unavailable ({type(error).__name__})", file=sys.stderr)
+    if isinstance(results.get("henry"), Exception):
+        try:
+            fallback = parse_eia_spot(fetch(EIA_GAS_SPOT_URL), "henry", now.date())
+            fallback["series"] = {"price_henry": [{"date":fallback["as_of"], "value":fallback["metrics"][0]["value"]}]}
+            fallback["provenance"] = "EIA · Henry Hub, dernier spot disponible via tableau"
+            results["henry"] = fallback
+        except (ValueError, OSError):
+            pass
     spot = [results.get(k) for k in ("price_brent", "price_wti")]
     if any(isinstance(item, Exception) for item in spot):
         try:

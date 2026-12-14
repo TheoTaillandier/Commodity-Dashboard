@@ -2,8 +2,7 @@
   "private": true,
   "scripts": {
     "test": "node tests/test_power_metrics.cjs && node --test tests/test_analytics.cjs",
-    "test:ui": "node tests/check_desk.cjs && node tests/check_ui.cjs",
-    "test:live": "node tests/check_live_widgets.cjs"
+    "test:ui": "node tests/check_native_markets.cjs && node tests/check_desk.cjs && node tests/check_ui.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -1,4 +1,4 @@
-/* Usage: node tests/benchmark.cjs ../baseline.html index.html
+/* Usage: node tests/benchmark.cjs ../baseline.html index2.html
  * Plain file URLs, same process and viewport, offline, alternating order.
  */
 const {chromium}=require('playwright');
@@ -11,7 +11,7 @@ const median=values=>{
 };
 (async()=>{
   const files=process.argv.slice(2).map(p=>resolve(p));
-  if(!files.length)files.push(resolve('index.html'));
+  if(!files.length)files.push(resolve('index2.html'));
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
   try{
     const runs=files.map(file=>({name:basename(file),bytes:statSync(file).size,time:[],power:[]}));

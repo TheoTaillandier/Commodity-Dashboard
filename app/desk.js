@@ -37,7 +37,8 @@
     host.replaceChildren();
     if(points.length<2){host.append(el('p','Historique insuffisant pour tracer deux observations.','empty'));return;}
     const width=Math.max(235,Math.round(host.clientWidth)), height=width<450?202:224;
-    const left=width<400?42:58,right=width-17,top=17,bottom=height-29;
+    const large=points.some(p=>Math.abs(p.value)>=1000);
+    const left=width<400?(large||precision>2?62:46):70,right=width-17,top=17,bottom=height-29;
     const svg=svgNode('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':label+' · '+unit,
       tabindex:0,'aria-description':'Flèches gauche et droite pour lire les observations.'});
     const add=(...args)=>{const v=svgNode(...args);svg.append(v);return v;};
@@ -45,9 +46,11 @@
     const pad=(hi-lo||Math.max(Math.abs(hi),1))*.09;
     const min=lo-pad,max=hi+pad;
     const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
-    const times=points.map((p,i)=>monthly?i:Date.parse(p.date)/DAY);
+    const times=points.map(p=>monthly?Number(p.date.slice(0,4))*12+Number(p.date.slice(5,7)):Date.parse(p.date)/DAY);
+    if(monthly)maxGap=1;
+    const multiYear=times.at(-1)-times[0]>365;
     const x=i=>left+(right-left)*(times[i]-times[0])/(times.at(-1)-times[0]);
-    const decimals=hi-lo<3?2:hi-lo<25?1:0;
+    const decimals=hi-lo<.15?Math.min(5,Math.max(precision,3)):hi-lo<3?2:hi-lo<25?1:0;
     for(let i=0;i<5;i++){
       const v=lo+(hi-lo||pad)*(i/4);
       if(hi===lo&&i)break;
@@ -58,7 +61,7 @@
     for(let i=0;i<ticks;i++){
       const j=Math.round(i*(points.length-1)/(ticks-1));
       add('text',{x:x(j),y:height-6,'text-anchor':i===ticks-1?'end':i===0?'start':'middle'},
-        monthly?points[j].date:short(points[j].date));
+        monthly||multiYear?points[j].date.slice(0,7):short(points[j].date));
     }
     if(min<0&&max>0)add('line',{x1:left,x2:right,y1:y(0),y2:y(0),stroke:'#778b9c','stroke-dasharray':'3 4'});
     if(Number.isFinite(mean))add('line',{x1:left,x2:right,y1:y(mean),y2:y(mean),stroke:'var(--warm)','stroke-dasharray':'5 5'});
@@ -78,7 +81,7 @@
       const p=points[index],px=x(index),py=y(p.value);
       guide.setAttribute('x1',px);guide.setAttribute('x2',px);
       pin.setAttribute('cx',px);pin.setAttribute('cy',py);
-      tooltip.textContent=(monthly?p.date:date(p.date))+'   '+n(p.value,precision)+' '+unit;
+      tooltip.textContent=(monthly?p.date.slice(0,7):date(p.date))+'   '+n(p.value,precision)+' '+unit;
       tooltip.hidden=!visible;
       tooltip.style.left=Math.max(0,Math.min(width-tooltip.offsetWidth,px-tooltip.offsetWidth/2))+'px';
       tooltip.style.top=(py<48?py+10:py-36)+'px';

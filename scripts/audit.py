@@ -24,6 +24,10 @@ def source_for(m):
 
 
 def cadence(k):
+    if k == "pink_monthly":
+        return "Moyenne mensuelle, mois terminé"
+    if k == "ecb_daily":
+        return "Référence BCE, jour de publication"
     if k.startswith("power_price_"):
         return "J−1, pas de livraison 15 / 30 / 60 min"
     if k.startswith("entsoe_"):
