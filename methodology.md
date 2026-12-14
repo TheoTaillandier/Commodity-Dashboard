@@ -6,7 +6,7 @@
 |---|---|---|
 | Observé provisoire | Mesure publiée, susceptible de révision | Consommation et production RTE éCO2mix |
 | Calculé | Opération déterministe sur des mesures datées | Demande résiduelle = consommation − éolien − solaire |
-| Indicateur tiers | Cotation fournie par un widget externe, avec ses horaires et délais | Brent indicatif OANDA via TradingView |
+| Saisie locale | Prix fourni par le lecteur, sans validation externe du marché | PEG bid et TTF ask sur la même livraison |
 | Repère daté | Publication officielle différée, sans prétention de temps réel | Spot Brent EIA, stockage GIE, récoltes USDA |
 | Structurel | Estimation annuelle, inadaptée à un signal de séance | Production minière USGS |
 
@@ -87,7 +87,7 @@ Le day-ahead est fixé la veille pour une période future. Le prix d'une périod
 
 ## Autres séries et mise à jour
 
-- Pétrole : prix spot quotidiens des classeurs EIA RBRTE et RWTC. Les historiques FRED ou le miroir public EIA prennent le relais en cas de panne. Le collecteur garde les trois années calendaires complètes précédentes et l'année courante. La comparaison Brent/WTI reste sur douze mois ; la comparaison annuelle du Brent superpose N, N−1, N−2 et N−3. Les jours sans cours restent absents. Pour les cases au même jour, une clôture du dernier jour ouvré précédent peut être retenue à quatre jours maximum, avec sa date. Les widgets OANDA ont une autre définition de produit.
+- Pétrole : prix spot quotidiens des classeurs EIA RBRTE et RWTC. Les historiques FRED ou le miroir public EIA prennent le relais en cas de panne. Le collecteur garde les trois années calendaires complètes précédentes et l'année courante. La comparaison Brent/WTI reste sur douze mois ; la comparaison annuelle du Brent superpose N, N−1, N−2 et N−3. Les jours sans cours restent absents. Pour les cases au même jour, une clôture du dernier jour ouvré précédent peut être retenue à quatre jours maximum, avec sa date.
 - Gaz : stockage France/UE GIE AGSI+ en pourcentage, pagination complète depuis le 1er janvier N−3 (`from`, `to`, `size=300`, toutes les pages déclarées). La France est tracée par année sur un axe fixe 0–100 % ; les cases comparent des dates identiques. Un changement de capacité peut affecter la comparaison. Les terminaux GNL GIE ALSI restent en volume et en émission. Un soutirage net positif réduit le stock, une injection nette l'augmente.
 - Agriculture : estimations mensuelles USDA WASDE ; conditions et avancement des récoltes USDA NASS, comparés respectivement à N−1 et à la moyenne cinq ans selon le champ du rapport. Les liens météo ne sont pas présentés comme des mesures de récolte.
 - Métaux : variations mensuelles sur un an calculées sur les moyennes Banque mondiale et production annuelle estimée par l’USGS. Les inventaires LME restent des références externes.
@@ -106,11 +106,11 @@ GitHub Actions est programmé toutes les deux heures, mais GitHub peut retarder 
 
 ## Interface autonome et validation
 
-Les sources HTML, CSS et JavaScript sont maintenues dans `app/`. Le compilateur Python embarque le code, les références vérifiées et les archives JSON dans un seul `index.html`. Le JSON est compacté et les délimiteurs HTML sont échappés ; une erreur de compilation conserve le dernier fichier valide. Les observations des historiques longs déjà vérifiés sont conservées dans `data/long_history.json`, puis fusionnées par date en donnant priorité aux nouvelles collectes. Les archives ne remplacent jamais une mesure plus récente.
+Les sources HTML, CSS et JavaScript sont maintenues dans `app/`. Le compilateur Python embarque le code, les références vérifiées et les archives JSON dans `index2.html`. Le JSON est compacté et les délimiteurs HTML sont échappés ; une erreur de compilation conserve le dernier fichier valide. Les observations des historiques longs déjà vérifiés sont conservées dans `data/long_history.json`, puis fusionnées par date en donnant priorité aux nouvelles collectes. Les archives ne remplacent jamais une mesure plus récente.
 
 Les graphiques SVG natifs montrent des axes numériques, unités, dates et valeurs au survol. Les ruptures de collecte restent visibles. La page Marchés propose un historique publié qui fonctionne sans widgets externes. Les tableaux physiques distinguent valeur, comparaison, période et commentaire ; aucune causalité instantanée n’est déduite automatiquement.
 
-`validate-ui.yml` vérifie le rendu dans Chromium aux largeurs 1440, 820 (Desk et Scénarios), 390 et 320 pixels, les tableaux, la navigation, les comparaisons annuelles et l’absence de débordement. Les captures et le rapport sont conservés sept jours dans les artefacts GitHub Actions. Les tests désactivent les appels externes pour contrôler réellement le repli hors connexion ; ils ne prétendent pas garantir la disponibilité des fournisseurs tiers.
+`validate-ui.yml` vérifie le rendu dans Chromium aux largeurs 1440, 820 (Desk, Marchés et Scénarios), 390 et 320 pixels, les tableaux, la navigation, les comparaisons annuelles et l’absence de débordement. Les captures et le rapport sont conservés sept jours dans les artefacts GitHub Actions. Les tests désactivent les appels externes pour contrôler réellement le repli hors connexion ; ils ne prétendent pas garantir la disponibilité des fournisseurs tiers.
 
 ## Mise à jour du 13 octobre : comparaison et instruments
 
@@ -118,4 +118,21 @@ Le graphique pétrole présente successivement Brent spot quotidien EIA sur quat
 
 Power compare France à DE-LU, Belgique ou Italie du Nord sur des créneaux de livraison identiques. Un écart n’est calculé que si les deux prix sont disponibles à la même heure. Les courbes annuelles, le repère du jour et les cases utilisent les mêmes moyennes quotidiennes pondérées, distinctes du prix du créneau actuel. Le mix décrit les parts des filières françaises affichées ; il exclut les imports du dénominateur. Les puissances sont converties de MW en GW par division par 1000 ; un solde négatif indique des exports nets.
 
-Les graphiques externes de Marchés affichent futures continus, cours indicatifs ou change selon la référence sélectionnée. Les contrats mensuels continus LME ne représentent pas les prix Official Cash/3 mois. Une série visible sur TradingView ne garantit pas son accès dans le widget gratuit. Les liens fournisseur et la référence restent affichés en cas d’accès refusé ; aucun historique non vérifié n’est fabriqué.
+## Marchés sur données embarquées
+
+Le bandeau affiche le dernier niveau, l’unité et la période de chaque source. Le graphique complète le bandeau par la variation absolue. La variation relative vaut 100 × (dernier / précédent − 1). Elle disparaît si la base est négative ou nulle, si le nouveau niveau est négatif ou si la série est un écart. Au-delà de cinq jours ou de 31 jours pour les moyennes mensuelles, aucune variation à un pas n’est affichée. Les courbes conservent les interruptions. Les extrêmes, la moyenne arithmétique et la variation de période utilisent exclusivement les points visibles, chacun de même poids. La date de départ effective figure sous la courbe.
+
+| Écart | Calcul par date ou mois commun | Limite économique |
+|---|---|---|
+| Brent − WTI | FOB Europe moins FOB Cushing, $/bbl | Qualité, transport et financement à ajouter |
+| Crack brut 3-2-1 | 42 × (2 × essence regular + diesel ULSD) / 3 − WTI | Les produits sont USGC, le brut est à Cushing. Rendements normalisés, sans frais de route, énergie ni autres coûts variables |
+| Diesel − essence | 42 × (ULSD − regular), $/bbl | Deux produits USGC. Écart de valorisation du distillat, hors contraintes de raffinage |
+| TTF − Henry Hub | Moyennes mensuelles de la Banque mondiale, colonne Europe dans sa devise d’origine moins colonne US, $/MMBtu | Même période uniquement. Liquéfaction, gaz de procédé, fret, pertes, créneaux, regazéification et transport restent à chiffrer |
+
+Le [repère EIA sur le 3-2-1](https://www.eia.gov/todayinenergy/includes/crackspread_explain.php) explique la conversion gallons/baril. Le 8 décembre 2026, 42 × (2 × 2,479 + 3,217) / 3 − 84,21 donne 30,24 $/bbl. La variation de prix de la matière première doit tenir compte de la base Cushing–USGC avant toute utilisation commerciale. En novembre 2026, le spread mensuel de gaz ressort à 28,37 − 2,94 = 25,43 $/MMBtu. La carte TTF en euros expose séparément le niveau converti au change moyen du mois.
+
+### Saisie locale et contrôle des sources
+
+L’import se fait par collage de cellules et n’exécute aucune formule. Une seule série est conservée en mémoire, hors export, sans journalisation des prix ni appel réseau. Les dates doivent être valides, uniques, croissantes et non futures. Une ligne invalide laisse la dernière série tracée intacte. L’utilisateur doit vérifier la cohérence de la livraison, de la qualité, du lieu et de l’heure de cotation. PEG bid − TTF ask est un écart brut avant coûts. Les imports restent distincts des scénarios.
+
+L’encodage local du calendrier conserve les décalages exacts en jours et chaque valeur. La suite Node compare toutes les données décodées à la sortie du collecteur Python. Les prix de référence directs BCE sont contrôlés simultanément pour les trois devises, sur les mêmes dates, face à EUR. Aucune réponse plus ancienne ne doit remplacer une observation récente.

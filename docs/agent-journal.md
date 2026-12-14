@@ -102,3 +102,11 @@ Base main c58cf6f. Travail isolé sur les sources. Aucune modification du robot 
 - Corrigé les trous de livraison, le jour de 25 heures, la préséance par zone et les révisions d’heure de pointe. Les prix de France du 21 novembre restent indisponibles chez la source. Conservation des références publiques et des données GIE et ENTSO-E présentes dans le dépôt initial. Aucun jeton consulté.
 - Validé la compilation autonome, 51 tests Python, les calculs Power, 11 tests Node et les parcours hors ligne. La sonde de marché a échoué sur cinq cotations. Les tests de réseau ne valident pas la CI distante. Détails et benchmark reproductible dans [la revue](review.md).
 - Priorités suivantes en cas de données autorisées. Archiver les publications initiales et leurs révisions, valider une route gazière de bout en bout, puis confronter les primes de métal à la parité rendue.
+
+## 14 décembre 2026 · Marchés autonomes, 17 h 34 à Paris
+
+Branche codex/physical-desk-2027, départ 46eb5ce sur la base c58cf6f. Code 9cd6cf9 vérifié sur GitHub. Le blob 9bf978c de `index2.html` correspond au fichier testé. La PR n° 1 reste ouverte. Aucun déploiement, aucun accès aux secrets. Le contrôle de workflow n’a retourné aucune exécution distante pour ce commit.
+
+- Les dix widgets et le repli graphique ont été remplacés par des séries publiées, des graphiques SVG et des liens de contrats. Les cinq sources de `scripts/markets.py` ont livré des références vérifiées. Compilateur, collecte, validations et artefact visent `index2.html`. L’ancien fichier reste intact.
+- 58 tests Python, 15 tests Node et suite Power réussis. Vérifications multi-écrans des 23 séries et spreads, import, reset, export et comportement hors ligne. Test du CSV BCE reçu par le collecteur et réinjecté dans Chromium. Requête directe sans réponse dans ce navigateur.
+- La priorité suivante est la validation de la collecte authentifiée dans son environnement et la conservation des millésimes des publications. Les cotations intraday sous licence nécessitent un accès distinct.

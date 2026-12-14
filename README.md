@@ -2,17 +2,22 @@
 
 **Commodity Cockpit** rapproche les publications physiques et les prix datés, puis permet de tester une hypothèse économique. L’interface en français fonctionne dans un seul fichier HTML, sans serveur applicatif ni dépendance JavaScript à installer pour la consultation.
 
-## Ouvrir la bonne version
+## Ouvrir la version autonome
 
-- Sur une branche de travail, compiler les sources avec les commandes ci-dessous ou récupérer l’artefact `commodity-desk-preview` du contrôle d’interface lorsqu’il est disponible. L’artefact doit être décompressé avant ouverture.
-- Sur [main](https://github.com/TheoTaillandier/Commodity-Dashboard), [télécharger le HTML publié](https://github.com/TheoTaillandier/Commodity-Dashboard/raw/refs/heads/main/index.html) et l’ouvrir dans un navigateur récent. Ce lien suit la production. Le fichier généré suivi dans Git appartient au robot de la branche principale.
+**[Télécharger index2.html](https://github.com/TheoTaillandier/Commodity-Dashboard/raw/refs/heads/codex/physical-desk-2027/index2.html)** ou ouvrir [le fichier dans cette branche](index2.html) et choisir *Download raw file*. Ouvrir ensuite la copie téléchargée dans un navigateur. Les cinq onglets et les derniers relevés enregistrés fonctionnent hors connexion. Aucun script, graphique ou iframe tiers ne s’exécute. Le fichier historique `index.html` reste intact.
+
+**Marchés** propose dix cartes, dix-neuf séries de prix et quatre écarts calculés. Sélectionner une carte ou utiliser les cinq catégories. Une date complète indique un spot ou un taux de change différé. Un mois seul indique une moyenne mensuelle. Les références de contrats s’ouvrent chez les bourses concernées. L’affichage en séance dépend de leurs droits et délais.
+
+**Importer une série Excel** permet de tracer une colonne de prix autorisés ou de calculer PEG bid moins TTF ask. Coller de 2 à 3 000 lignes par dates croissantes, séparées par des retours à la ligne, sans en-tête. Indiquer la source et le contrat, puis choisir *Tracer*. Pour le spread gaz, coller la date AAAA-MM-JJ puis le PEG bid et le TTF ask en €/MWh, sur la même période et au même instant. Pour les autres séries, utiliser date et prix. Cette vue conserve une seule série en mémoire. *Effacer* ou recharger la page supprime la saisie.
+
+Pour reconstruire ce fichier depuis les sources, à la racine du dépôt, exécuter les commandes suivantes.
 
 ```bash
 python -m pip install -r requirements.txt
 python scripts/build_dashboard.py
 ```
 
-Ouvrir ensuite `index.html`. La reconstruction utilise les données du dépôt et fonctionne sans clé. Le fichier est autonome une fois construit. Ne pas lancer le collecteur pour une simple consultation.
+La commande compile les données du dépôt sans contacter le collecteur. Le workflow de collecte proposé met à jour `index2.html` uniquement après intégration du code dans `main`.
 
 ## Parcours en trois minutes
 
@@ -23,7 +28,7 @@ Ouvrir ensuite `index.html`. La reconstruction utilise les données du dépôt e
 | Vue | Usage et frontière de l’analyse |
 |---|---|
 | Desk | Huit indicateurs interactifs, statistiques descriptives, couvertures, contexte physique et contrôle des sources. |
-| Marchés | Widgets indicatifs isolés, instruments exacts, accès fournisseurs, historiques officiels et agenda en heure de Paris. |
+| Marchés | Cours EIA, change BCE, moyennes Banque mondiale et agenda en heure de Paris. Graphiques SVG, historique de quatre spreads et import Excel local. |
 | Physique | Pétrole, gaz, GNL, agriculture et métaux. Quatre années civiles pour les séries disponibles, comparaisons de prix mensuels et données structurelles USGS. |
 | Power FR | RTE, prévisions de demande, day-ahead FR, DE-LU, BE et IT-North. Les enchères fixent des prix de livraison. |
 | Scénarios | Transport de gaz, arbitrage de destination GNL, coûts marginaux thermiques, import de métal, crack 3-2-1 et courbe mensuelle bid/ask. Exemples fictifs modifiables. |
@@ -32,7 +37,7 @@ Ouvrir ensuite `index.html`. La reconstruction utilise les données du dépôt e
 
 ## Actualisation et repli
 
-Le HTML embarque un instantané. À l’ouverture il vérifie la présence d’une collecte plus récente dans le dépôt. Un blocage réseau laisse la copie datée visible. Le bouton **Actualiser** force une vérification des trois fichiers. Les vues Power et Marchés disposent aussi de commandes d’actualisation. Power FR interroge Energy-Charts et RTE à l’ouverture de la vue, puis au plus toutes les 30 et 15 minutes en consultation passive. Les widgets TradingView sont chargés à la première visite de Marchés.
+Le HTML embarque un instantané. À l’ouverture il vérifie la présence d’une collecte plus récente dans le dépôt. Un blocage réseau laisse la copie datée visible. Le bouton **Actualiser** force une vérification des trois fichiers. Les vues Power et Marchés disposent aussi de commandes d’actualisation. Power FR interroge Energy-Charts et RTE à l’ouverture de la vue, puis au plus toutes les 30 et 15 minutes en consultation passive. Dans Marchés, une actualisation manuelle interroge aussi la BCE pour les trois cours de référence. Une réponse partielle conserve les valeurs locales. L’heure de la base commune et les contrôles par série peuvent différer.
 
 Les statuts et horodatages du registre distinguent mesure, période de livraison, publication connue et tentative de contrôle. Une mesure conservée après échec porte la mention de repli. Une source peut avoir répondu et rester ancienne. Une case vide indique une information non publiée ou absente. L’accès aux valeurs en séance, aux références de bourse et à leur redistribution dépend des fournisseurs.
 
@@ -43,9 +48,9 @@ Les statuts et horodatages du registre distinguent mesure, période de livraison
 | `app/template.html`, `styles.css`, `desk.css` | Structure, mise en page, styles adaptatifs et impression à l’écran. |
 | `app/cockpit.js` | Navigation, synchronisation, marchés, physique et Power. |
 | `app/analytics.js`, `power_metrics.js` | Fonctions de calcul indépendantes du DOM, contrôles et restitution des archives. |
-| `app/desk.js`, `scenarios.js` | Comparaisons, registre, graphiques et scénarios en mémoire. |
-| `scripts/update_data.py`, `physical_sources.py`, `eia.py`, `metals.py` | Collecte, contrôles et gestion des dernières observations vérifiées. |
-| `data/` | Instantané, historique long, deux archives électriques et références datées EIA et métaux. Une référence ne doit jamais écraser une publication plus récente. |
+| `app/desk.js`, `markets.js`, `scenarios.js` | Comparaisons, registre, graphiques et scénarios en mémoire. |
+| `scripts/update_data.py`, `physical_sources.py`, `eia.py`, `metals.py`, `markets.py` | Collecte, contrôles et gestion des dernières observations vérifiées. |
+| `data/` | Instantané, historique long, deux archives électriques et références datées EIA, BCE et Banque mondiale. Une référence ne doit jamais écraser une publication plus récente. |
 | `scripts/build_dashboard.py` | Compilation des sources, échappement du JSON et encodage sans perte des archives électriques. |
 | `scripts/audit.py` | Inventaire CSV par série, avec min, max, effectif, plus grand intervalle et lien source. |
 
@@ -61,7 +66,7 @@ npx playwright install chromium
 npm run test:ui
 ```
 
-`CHROMIUM_PATH` peut désigner un exécutable local compatible. `npm run test:live` est une sonde réseau distincte. Un échec garde les captures et les diagnostics dans `ui-report/`. La disponibilité des cotations tierces n’est jamais déduite des tests hors ligne.
+`CHROMIUM_PATH` peut désigner un exécutable local compatible. Les contrôles de Marchés sont déterministes, réseau bloqué. Le test vérifie les valeurs, le passage entre les séries, les erreurs de saisie et l’absence de script externe. Les captures sont dans `ui-report/`.
 
 Le collecteur de `main` est programmé toutes les deux heures. Chaque publication conserve sa cadence propre. Le workflow compile une première fois sur la dernière copie puis teste les archives après collecte. Les traitements de fond peuvent être retardés ou bloqués. Les secrets GIE_API_KEY et ENTSOE_API_TOKEN restent dans le collecteur. L’option EEX_NGP_REDISTRIBUTION_ALLOWED est désactivée par défaut et ne confère aucun droit. Sans authentification, la collecte retire les séries correspondantes. Tester une collecte locale dans une copie séparée.
 
@@ -81,7 +86,9 @@ Aucun ordre, compte de courtage ou signal automatique. Le dashboard ne connaît 
 
 | Source | Données utilisées | Fréquence, nature et accès |
 |---|---|---|
-| [TradingView](https://www.tradingview.com/) — notamment OANDA et Capital.com | Cartes et graphiques de prix indicatifs ; FX et instruments sélectionnables. | Widgets externes. Cadence et délai propres au fournisseur et au symbole. Plusieurs instruments sont des CFD ; aucune API Capital.com directe n’est connectée. |
+| [Banque centrale européenne](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | EUR/USD, EUR/GBP et EUR/JPY. | Cours de référence par euro. Historique collecté et vérification manuelle via l’API officielle. |
+| [EIA · prix spot des produits](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm) | Essence regular et diesel ULSD, US Gulf Coast. | Prix spot différés en $/gal, combinés avec WTI Cushing pour le crack brut à dates communes. |
+| [The World Bank · Commodity Prices](https://www.worldbank.org/en/research/commodity-markets) | Prix de dix matières premières et TTF. | Moyennes mensuelles sur mois terminés. [Attribution et licences](docs/source-register.md). |
 | [EIA Brent](https://www.eia.gov/dnav/pet/hist_xls/RBRTEd.xls), [WTI](https://www.eia.gov/dnav/pet/hist_xls/RWTCd.xls) et [Henry Hub](https://www.eia.gov/dnav/ng/NG_PRI_FUT_S1_D.htm) | Brent Europe, WTI Cushing, gaz Henry Hub. | Observations quotidiennes publiées avec décalage, en $/bbl ou $/MMBtu. Ce ne sont pas des cotations en séance. |
 | [EIA — Weekly Petroleum Status Report](https://www.eia.gov/petroleum/supply/weekly/) | Stocks commerciaux de brut hors SPR, produits pétroliers et flux US. | Hebdomadaire. Stocks en volumes ; flux en volumes par jour. |
 | [EIA — Weekly Natural Gas Storage Report](https://ir.eia.gov/ngs/ngs.html) | Stockage gazier US, variation et écart à la moyenne cinq ans. | Hebdomadaire, en Bcf. |

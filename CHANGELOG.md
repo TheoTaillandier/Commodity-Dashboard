@@ -1,6 +1,13 @@
 # Changelog
 
-## 14 décembre 2026 · Branche de revue
+## 14 décembre 2026 · Marchés autonomes
+
+- Ajout de `index2.html` à la racine. Le compilateur, les tests et la publication programmée ciblent ce fichier. `index.html` reste inchangé.
+- Retrait complet des scripts et des cadres TradingView de cette version. Dix cartes, 19 historiques, quatre spreads et 14 liens vers les bourses. L’ancienne visualisation de CFD en séance cède la place à des observations datées.
+- Ajout des prix USGC, de l’historique Henry Hub, des références BCE et de dix séries mensuelles de la Banque mondiale. Les taux BCE peuvent aussi être vérifiés manuellement.
+- Import local de séries autorisées, dont PEG bid / TTF ask. Aucune transmission des saisies. Compression sans perte des dates et validation de chaque historique.
+
+## 14 décembre 2026 · Première refonte
 
 ### Fonctionnalités
 
