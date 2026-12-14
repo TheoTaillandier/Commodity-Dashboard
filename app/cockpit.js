@@ -624,24 +624,26 @@
       });
       overlay.addEventListener('pointerleave',()=>cursor.setAttribute('visibility','hidden'));
       host.append(svg,readout);
-      const anchor=config.monthly&&reference?reference.date:latest.date;
+      const anchor=reference?.date||latest.date;
       const comparisons=line('','div','seasonal-comparisons');
       years.forEach((yr,i)=>{
         const sameDate=String(yr)+anchor.slice(4);
         const group=groups[i];
         const exact=config.monthly?group.find(p=>p.date.slice(5,7)===anchor.slice(5,7)):group.find(p=>p.date===sameDate);
-        const liveMonthly=config.monthly&&i===0&&config.reference;
+        const currentReference=i===0&&config.reference&&config.reference.date.startsWith(String(yr));
         const nearest=config.weekly?group.reduce((best,p)=>Math.abs(Date.parse(p.date)-Date.parse(sameDate))<Math.abs(Date.parse(best?.date||'1900-01-01')-Date.parse(sameDate))?p:best,null):null;
         const weekly=nearest&&Math.abs(Date.parse(nearest.date)-Date.parse(sameDate))<=4*dayMs?nearest:null;
-        const prior=liveMonthly?config.reference:exact||weekly||(!config.monthly&&config.allowPrevious?group.filter(p=>p.date<=sameDate&&Date.parse(sameDate)-Date.parse(p.date)<=4*dayMs).at(-1):null);
+        const prior=currentReference?config.reference:exact||weekly||(!config.monthly&&config.allowPrevious?group.filter(p=>p.date<=sameDate&&Date.parse(sameDate)-Date.parse(p.date)<=4*dayMs).at(-1):null);
         const card=line('','div');card.style.setProperty('--year-color',palette[i]);
         card.append(line(String(yr)+(i?' · N−'+i:' · N'),'small'),line(prior?number(prior.value,2)+' '+config.unit:'Non publié','strong'),
-          line(prior?(liveMonthly?'NGP spot · '+period(prior.date):config.monthly?'Moyenne '+new Intl.DateTimeFormat('fr-FR',{month:'long',timeZone:'UTC'}).format(new Date(prior.date)):
-            period(prior.date)+(exact?'':config.weekly?' · semaine comparable':' · dernier jour ouvré')):'Période sans observation','span'));
+          line(prior?(config.monthly?'Moyenne '+new Intl.DateTimeFormat('fr-FR',{month:'long',timeZone:'UTC'}).format(new Date(prior.date)):
+            period(prior.date)+(currentReference||exact?'':config.weekly?' · semaine comparable':' · dernier jour ouvré')):'Période sans observation','span'));
         comparisons.append(card);
       });host.append(comparisons);
       host.append(line(config.note,'p','seasonal-note'));
-      const source=line(config.sourceLabel+' ↗','a','seasonal-source');source.href=safeLink(config.sourceUrl);source.target='_blank';source.rel='noopener noreferrer';host.append(source);
+      const href=safeLink(config.sourceUrl);
+      const source=line(config.sourceLabel+(href?' ↗':''),href?'a':'span','seasonal-source');
+      if(href){source.href=href;source.target='_blank';source.rel='noopener noreferrer';}host.append(source);
     }
     function renderPhysicalSeasonal() {
       const host=document.getElementById('seasonal-physical');host.replaceChildren();
@@ -651,7 +653,7 @@
           points:snapshot.history?.oil_prices?.brent,unit:'$/bbl',allowPrevious:true,
           subtitle:displayYears()+' · mêmes mois · prix spot publiés par l’EIA.',
           note:'Les jours non publiés restent absents. Le repère blanc est le dernier prix spot disponible ; les cases comparent la même date, ou le dernier jour ouvré précédent.',
-          sourceLabel:snapshot.sources?.oil_price_history?.provenance||'EIA · historique FRED',sourceUrl:'https://fred.stlouisfed.org/series/DCOILBRENTEU'});
+          sourceLabel:'EIA · Brent FOB · historique et derniers relevés',sourceUrl:byId.price_brent?.url||'https://fred.stlouisfed.org/series/DCOILBRENTEU'});
       }else if(selectedSector==='gas'){
         const storage=line('','section','card'),ttf=line('','section','card');host.append(storage,ttf);
         renderSeasonalChart(storage,{id:'gas-fr-years',title:'Stockage France · comparer les saisons',
@@ -660,12 +662,16 @@
           note:'GIE AGSI+ · observations quotidiennes. Un niveau plus bas au même moment signifie un coussin de gaz moins rempli ; les capacités peuvent évoluer entre les années.',
           sourceLabel:'GIE AGSI+ · France',sourceUrl:'https://agsi.gie.eu/'});
         const spot=byId.price_ttf;
-        renderSeasonalChart(ttf,{id:'ttf-years',title:spot?'TTF · historique mensuel et indice spot du jour':'TTF · niveaux mensuels sur quatre années',
+        if(spot){
+          const current=line('','aside','card side-pad');
+          current.append(line('Indice NGP spot · EEX','h3'),line(number(spot.value,2)+' €/MWh · '+
+            parisTime(spot.observed_at||spot.as_of)+' · '+(spot.quality||'daté'),'p'));
+          host.insertBefore(current,ttf);
+        }
+        renderSeasonalChart(ttf,{id:'ttf-years',title:'TTF · niveaux mensuels sur quatre années',
           points:snapshot.history?.ttf_monthly,unit:'€/MWh',monthly:true,maxGap:45,
-          reference:spot?{date:spot.as_of,value:spot.value}:null,
-          referenceLabel:spot?'NGP spot '+(spot.quality||'daté')+' · '+parisTime(spot.observed_at||spot.as_of):null,
-          subtitle:spot?'Courbes : moyennes mensuelles TTF · repère blanc : indice spot NGP EEX.':'Courbes : moyennes mensuelles TTF · chaque année sur une même échelle. Spot en séance non connecté.',
-          note:'Historique Banque mondiale converti en €/MWh avec le change mensuel BCE. Chaque point est une moyenne mensuelle, aucune clôture quotidienne n’est déduite.'+(spot?' Le repère blanc et la case de l’année courante montrent le NGP autorisé du jour ; les autres cases montrent les moyennes du même mois.':' Le dernier mois publié sert de repère ; les cases comparent le même mois des quatre années.'),
+          subtitle:'Moyennes mensuelles sur une même échelle.'+(spot?'':' Spot en séance non connecté.'),
+          note:'Banque mondiale et BCE. Les cases comparent le dernier mois publié au même mois des autres années. Chaque point est une moyenne mensuelle convertie en €/MWh.',
           sourceLabel:'Banque mondiale · Pink Sheet / BCE',sourceUrl:'https://www.worldbank.org/en/research/commodity-markets'});
       }
     }
@@ -1038,7 +1044,6 @@
         return parts.year+'-'+parts.month+'-'+parts.day;};
       const tomorrow=day(Date.parse(day(now)+'T12:00:00Z')+86400000);
       const points=fr.slice(-300).filter(p=>day(p.at)===tomorrow&&Number.isFinite(p.value));
-      const step=fr.length>1 ? Math.max(15,Math.min(60,Math.round((Date.parse(fr[1].at)-Date.parse(fr[0].at))/60000))) : 60;
       const daily=window.CockpitPowerMetrics.summarize(points),complete=!!daily;
       document.getElementById('market-power-now').textContent=active?number(active.value,2)+' €':'—';
       document.getElementById('market-power-tomorrow').textContent=complete?

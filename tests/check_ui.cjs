@@ -78,11 +78,25 @@ const http=require('node:http');
           if(sector==='oil'){
             const positions=await page.evaluate(()=>['seasonal-physical','comparison-chart','oil-stock-seasonal'].map(id=>document.getElementById(id).getBoundingClientRect().top));
             assert.ok(positions[0]<positions[1]&&positions[1]<positions[2],'Brent annual, Brent/WTI, stocks order');
-            assert.equal(await page.locator('#oil-stock-seasonal .year-line').count(),4,'Four actual years of crude inventories');
-            assert.ok(!(await page.locator('#oil-stock-seasonal .seasonal-comparisons').innerText()).includes('Non publié'),'Four weekly comparisons use the closest comparable week');
+            const weekly=await page.evaluate(()=>{
+              const rows=JSON.parse(document.getElementById('snapshot-data').textContent).history.oil_crude;
+              const years=[...document.querySelectorAll('#oil-stock-seasonal .seasonal-legend button b')].map(e=>e.textContent);
+              const dates=years.map(y=>rows.filter(p=>p.date.startsWith(y)&&!p.date.endsWith('02-29')).map(p=>p.date));
+              const anchor=rows.at(-1).date.slice(4);
+              return {curves:dates.filter(d=>d.length>=2).length,missing:dates.filter((d,i)=>
+                !d.some(v=>Math.abs(Date.parse(v)-Date.parse(years[i]+anchor))<=4*86400000)).length};
+            });
+            assert.equal(await page.locator('#oil-stock-seasonal .year-line').count(),weekly.curves,'Every available year of crude inventories');
+            const missing=(await page.locator('#oil-stock-seasonal .seasonal-comparisons').innerText()).match(/Non publié/g)||[];
+            assert.equal(missing.length,weekly.missing,'Weekly comparisons require a measurement within four days');
             await page.locator('#comparison-chart .spread-panel summary').click();
             await page.locator('#comparison-chart .spread-panel svg').waitFor({state:'visible'});
             assert.equal(await page.locator('#comparison-chart .spread-panel svg').count(),1,'Brent/WTI spot spread is available');
+          }
+          if(sector==='metals'){
+            assert.equal(await page.locator('.metal-legend button').count(),4,'Four monthly metal series');
+            await page.locator('.metal-legend button').first().click();
+            assert.equal(await page.locator('.metal-legend [aria-pressed=true]').count(),3,'Metal selection');
           }
           if(sector==='agri'){
             for(const [focus,label,expected] of [['fr','Grains France','FranceAgriMer'],['coffee','Café','USDA FAS'],['cocoa','Cacao','ICCO']]){
@@ -99,8 +113,14 @@ const http=require('node:http');
           if(tab==='power'){
             assert.equal(await page.locator('#power-grid article').count(),6,'Six physical indicators including exchanges');
             assert.ok(await page.locator('#power-mix .mix-stack span').count(),'Production mix shares');
-            assert.equal(await page.locator('#power-price-span').getByRole('button',{name:'1 an',exact:true}).count(),0,'No year option for a short price archive');
-            assert.equal(await page.locator('#power-span').getByRole('button',{name:'1 an',exact:true}).count(),0,'No year option for a short physical archive');
+            const horizons=await page.evaluate(()=>{
+              const read=id=>JSON.parse(document.getElementById(id).textContent);
+              const year=rows=>Number(Math.ceil((Date.parse(rows.at(-1).at)-Date.parse(rows[0].at))/86400000)>=365);
+              const prices=window.CockpitPowerMetrics.unpackPrices(read('power-price-data')).series;
+              return [year(prices.de.length?prices.de:prices.fr),year(window.CockpitPowerMetrics.unpackRte(read('power-history-data')).points)];
+            });
+            for(const [i,control] of ['#power-price-span','#power-span'].entries())
+              assert.equal(await page.locator(control).getByRole('button',{name:'1 an',exact:true}).count(),horizons[i],'One-year filter follows actual coverage');
             for(const market of ['Belgique','Italie du Nord','DE-LU']){
               await page.locator('#power-market-picks').getByRole('button',{name:market,exact:true}).click();
               assert.ok((await page.locator('#power-comparison-title').innerText()).includes(market));
@@ -119,7 +139,7 @@ const http=require('node:http');
         }
       }
       assert.deepEqual(errors,[],'No uncaught UI exception');
-      // The export is hidden on mobile, so only test it on desktop.
+      // A single download verifies the shared CSV exporter.
       if(viewport.width===1440){const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter CSV ↓',exact:true}).click();const download=await downloadPromise;await download.saveAs(path.join(output,'measurements.csv'));}
       await page.close();
     }

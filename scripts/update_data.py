@@ -112,7 +112,10 @@ def fetch_power_url(url: str) -> bytes:
 
 def fetch(url: str, headers: dict[str, str] | None = None) -> bytes:
     """Bound retries for transient GET failures. Do not retry denied access."""
-    req = Request(url, headers={"User-Agent": "CommodityCockpit/2.0 (personal research)", **(headers or {})})
+    req = Request(url, headers={"User-Agent": "CommodityCockpit/2.0 (personal research)"})
+    for key, value in (headers or {}).items():
+        # Never forward API credentials to a redirect target.
+        req.add_unredirected_header(key, value)
     for attempt in range(3):
         wait = 2 ** attempt
         try:

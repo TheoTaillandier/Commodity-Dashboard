@@ -92,3 +92,13 @@ Les widgets publics refusent TTF ICE Endex, JKM NYMEX, cuivre/aluminium LME, CBO
 - README réécrit sous le titre Commodity Dashboard, avec explication du nom Commodity Cockpit dans l’interface : objectif personnel de veille/apprentissage, pages et fonctionnalités effectivement présentes, sources avec nature/fréquence/unités/accès, essais et limites, architecture, mises à jour, consultation autonome et développement.
 - Vérification des descriptions contre les collecteurs, workflows et registre des sources ; liens documentaires locaux existants, blocs de code fermés et git diff --check sans erreur. Modification documentaire uniquement, aucun calcul, prix ou historique modifié.
 - Renommage proposé : commodity-dashboard. Le connecteur GitHub disponible n’expose pas la modification du nom du dépôt ; les paramètres dans le navigateur exigent une connexion. Renommage encore non effectué à cette étape ; liens Test2 conservés fonctionnels en attendant sa confirmation effective. Ne pas présenter le renommage comme livré sans vérification ultérieure.
+
+## 2026-12-14 — Revue sur codex/physical-desk-2027
+
+Base main c58cf6f. Travail isolé sur les sources. Aucune modification du robot sur main ni déploiement. L’index suivi sur main est généré par le robot. Recompiler localement pour ouvrir la branche.
+
+- Vérifié le précédent audit et le modèle de transport du projet gaz. Repris ses coûts par MWh livré et ajouté les plafonds de trésorerie et de perte. Choisi des scénarios explicites en l’absence de cotations et capacités synchrones.
+- Relevé l’écart de publication EIA, les réponses CSV 403 et l’URL Test2 retirée. Recoupé les 15 classeurs officiels et le brut commercial WPSR. Vérifié le classeur Banque mondiale, l’attribution des moyennes et les quatre métaux. Dernières observations, licences et limites consignées dans [le registre](source-register.md).
+- Corrigé les trous de livraison, le jour de 25 heures, la préséance par zone et les révisions d’heure de pointe. Les prix de France du 21 novembre restent indisponibles chez la source. Conservation des références publiques et des données GIE et ENTSO-E présentes dans le dépôt initial. Aucun jeton consulté.
+- Validé la compilation autonome, 51 tests Python, les calculs Power, 11 tests Node et les parcours hors ligne. La sonde de marché a échoué sur cinq cotations. Les tests de réseau ne valident pas la CI distante. Détails et benchmark reproductible dans [la revue](review.md).
+- Priorités suivantes en cas de données autorisées. Archiver les publications initiales et leurs révisions, valider une route gazière de bout en bout, puis confronter les primes de métal à la parité rendue.
