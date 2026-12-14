@@ -18,6 +18,8 @@ class PortableDashboardTest(unittest.TestCase):
             '<script>/*__APP__*/</script>')
         (root / 'app/styles.css').write_text('body{color:white}')
         (root / 'app/power_metrics.js').write_text('/* Price calculations */')
+        for name in ('analytics.js', 'desk.js', 'scenarios.js', 'desk.css', 'markets.js', 'markets.css'):
+            (root / 'app' / name).write_text('')
         (root / 'app/cockpit.js').write_text('console.log("portable");')
         for filename in ('snapshot', 'power_fr', 'power_prices'):
             (root / f'data/{filename}.json').write_text(json.dumps({
@@ -39,11 +41,11 @@ class PortableDashboardTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.make_project(root)
-            (root / 'index.html').write_text('previous valid dashboard')
+            (root / 'index2.html').write_text('previous valid dashboard')
             (root / 'app/template.html').write_text('__SNAPSHOT__')
             with self.assertRaises(ValueError):
                 build_dashboard(root)
-            self.assertEqual((root / 'index.html').read_text(), 'previous valid dashboard')
+            self.assertEqual((root / 'index2.html').read_text(), 'previous valid dashboard')
 
     def test_archive_merges_coverage_without_overwriting_new_observations(self):
         with tempfile.TemporaryDirectory() as directory:

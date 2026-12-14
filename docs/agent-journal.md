@@ -92,3 +92,21 @@ Les widgets publics refusent TTF ICE Endex, JKM NYMEX, cuivre/aluminium LME, CBO
 - README réécrit sous le titre Commodity Dashboard, avec explication du nom Commodity Cockpit dans l’interface : objectif personnel de veille/apprentissage, pages et fonctionnalités effectivement présentes, sources avec nature/fréquence/unités/accès, essais et limites, architecture, mises à jour, consultation autonome et développement.
 - Vérification des descriptions contre les collecteurs, workflows et registre des sources ; liens documentaires locaux existants, blocs de code fermés et git diff --check sans erreur. Modification documentaire uniquement, aucun calcul, prix ou historique modifié.
 - Renommage proposé : commodity-dashboard. Le connecteur GitHub disponible n’expose pas la modification du nom du dépôt ; les paramètres dans le navigateur exigent une connexion. Renommage encore non effectué à cette étape ; liens Test2 conservés fonctionnels en attendant sa confirmation effective. Ne pas présenter le renommage comme livré sans vérification ultérieure.
+
+## 2026-12-14 — Revue sur codex/physical-desk-2027
+
+Base main c58cf6f. Travail isolé sur les sources. Aucune modification du robot sur main ni déploiement. L’index suivi sur main est généré par le robot. Recompiler localement pour ouvrir la branche.
+
+- Vérifié le précédent audit et le modèle de transport du projet gaz. Repris ses coûts par MWh livré et ajouté les plafonds de trésorerie et de perte. Choisi des scénarios explicites en l’absence de cotations et capacités synchrones.
+- Relevé l’écart de publication EIA, les réponses CSV 403 et l’URL Test2 retirée. Recoupé les 15 classeurs officiels et le brut commercial WPSR. Vérifié le classeur Banque mondiale, l’attribution des moyennes et les quatre métaux. Dernières observations, licences et limites consignées dans [le registre](source-register.md).
+- Corrigé les trous de livraison, le jour de 25 heures, la préséance par zone et les révisions d’heure de pointe. Les prix de France du 21 novembre restent indisponibles chez la source. Conservation des références publiques et des données GIE et ENTSO-E présentes dans le dépôt initial. Aucun jeton consulté.
+- Validé la compilation autonome, 51 tests Python, les calculs Power, 11 tests Node et les parcours hors ligne. La sonde de marché a échoué sur cinq cotations. Les tests de réseau ne valident pas la CI distante. Détails et benchmark reproductible dans [la revue](review.md).
+- Priorités suivantes en cas de données autorisées. Archiver les publications initiales et leurs révisions, valider une route gazière de bout en bout, puis confronter les primes de métal à la parité rendue.
+
+## 14 décembre 2026 · Marchés autonomes, 17 h 34 à Paris
+
+Branche codex/physical-desk-2027, départ 46eb5ce sur la base c58cf6f. Code 9cd6cf9 vérifié sur GitHub. Le blob 9bf978c de `index2.html` correspond au fichier testé. La PR n° 1 reste ouverte. Aucun déploiement, aucun accès aux secrets. Le contrôle de workflow n’a retourné aucune exécution distante pour ce commit.
+
+- Les dix widgets et le repli graphique ont été remplacés par des séries publiées, des graphiques SVG et des liens de contrats. Les cinq sources de `scripts/markets.py` ont livré des références vérifiées. Compilateur, collecte, validations et artefact visent `index2.html`. L’ancien fichier reste intact.
+- 58 tests Python, 15 tests Node et suite Power réussis. Vérifications multi-écrans des 23 séries et spreads, import, reset, export et comportement hors ligne. Test du CSV BCE reçu par le collecteur et réinjecté dans Chromium. Requête directe sans réponse dans ce navigateur.
+- La priorité suivante est la validation de la collecte authentifiée dans son environnement et la conservation des millésimes des publications. Les cotations intraday sous licence nécessitent un accès distinct.

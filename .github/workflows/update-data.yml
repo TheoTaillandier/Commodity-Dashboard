@@ -6,6 +6,8 @@ on:
     paths:
       - 'scripts/**'
       - 'app/**'
+      - 'data/*_reference.json'
+      - 'package.json'
       - 'tests/**'
       - 'requirements.txt'
       - '.github/workflows/update-data.yml'
@@ -22,6 +24,7 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -39,9 +42,9 @@ jobs:
       - name: Compiler et publier l’interface avec l’instantané conservé
         run: |
           python scripts/build_dashboard.py
-          node --check app/cockpit.js
-          node tests/test_power_metrics.cjs
-          git add index.html
+          for f in app/*.js; do node --check "$f"; done
+          npm test
+          git add index2.html
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Compiler l’interface autonome du cockpit'
             git push
@@ -52,9 +55,11 @@ jobs:
           ENTSOE_API_TOKEN: ${{ secrets.ENTSOE_API_TOKEN }}
           EEX_NGP_REDISTRIBUTION_ALLOWED: ${{ vars.EEX_NGP_REDISTRIBUTION_ALLOWED }}
         run: python scripts/update_data.py
+      - name: Vérifier à nouveau les archives de la collecte
+        run: npm test
       - name: Publier la nouvelle version ouvrable hors ligne
         run: |
-          git add index.html README.md data/snapshot.json data/power_fr.json data/power_prices.json
+          git add index2.html README.md data/snapshot.json data/power_fr.json data/power_prices.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Actualiser les données officielles du cockpit'
             git push

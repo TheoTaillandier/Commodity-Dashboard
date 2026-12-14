@@ -15,44 +15,64 @@
     return utc-hours*3600000;
   }
   function summarize(items) {
-    const points=[...new Map((items||[]).filter(p=>Number.isFinite(p.value)&&Number.isFinite(Date.parse(p.at)))
-      .map(p=>[Date.parse(p.at),p])).values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
-    if(points.length<2)return null;
-    const day=parisDay(points[0].at);
-    if(points.some(p=>parisDay(p.at)!==day))return null;
-    const next=new Date(Date.parse(day+'T00:00Z')+86400000).toISOString().slice(0,10);
-    const start=midnight(day),end=midnight(next),expected=(end-start)/60000;
-    const gaps=points.slice(1).map((p,i)=>(Date.parse(p.at)-Date.parse(points[i].at))/60000)
-      .filter(m=>m>0&&m<=60);
-    if(!gaps.length)return null;
-    const step=Math.min(...gaps);
-    if(![15,30,60].includes(step))return null;
-    let minutes=0,total=0,negativeMinutes=0;
-    for(let i=0;i<points.length;i++){
-      const at=Date.parse(points[i].at),nextAt=i+1<points.length?Date.parse(points[i+1].at):end;
-      // A gap cannot stretch a quoted delivery interval into missing periods.
-      const duration=Math.max(0,Math.min(step,(nextAt-at)/60000,(end-at)/60000));
-      if(at<start||at>=end)continue;
-      minutes+=duration;total+=duration*points[i].value;
-      if(points[i].value<0)negativeMinutes+=duration;
+    const samples = new Map();
+    for (const point of items || []) {
+      const t = Date.parse(point.at);
+      if (!Number.isFinite(point.value) || !Number.isFinite(t) ||
+          (samples.has(t) && samples.get(t) !== point.value)) return null;
+      samples.set(t, point.value);
     }
-    if(minutes<expected*.99)return null;
-    return {day,mean:total/minutes,minutes,expectedMinutes:expected,negativeMinutes,step};
+    if (samples.size < 2) return null;
+    const day = parisDay(Math.min(...samples.keys()));
+    const next = new Date(Date.parse(day+'T00:00Z')+86400000).toISOString().slice(0,10);
+    const start = midnight(day), end = midnight(next), minutes = (end - start)/60000;
+    const step = minutes / samples.size;
+    if (![15,30,60].includes(step)) return null;
+    let total = 0, negativeMinutes = 0;
+    for (let at = start; at < end; at += step*60000) {
+      if (!samples.has(at)) return null;
+      const price = samples.get(at);
+      total += price;
+      if (price < 0) negativeMinutes += step;
+    }
+    return {day,mean:total/samples.size,minutes,expectedMinutes:minutes,negativeMinutes,step};
+  }
+  function unpackPrices({runs900, ...other}) {
+    if (!runs900) return other;
+    const series = {};
+    for (const [zone, blocks] of Object.entries(runs900)) {
+      series[zone] = blocks.flatMap(([start, values]) => values.map((value,i) => ({
+        at:new Date((start+900*i)*1000).toISOString().replace('.000Z','+00:00'), value
+      })));
+    }
+    return {...other, series};
+  }
+  function unpackRte({groups, ...other}) {
+    if (!groups) return other;
+    const points = groups.flatMap(([fields, rows]) => rows.map(row =>
+      Object.fromEntries(fields.map((key,i) => [key, row[i]]))));
+    return {...other, points};
   }
   function mergePriceArchive(archive,current) {
-    if(!(Date.parse(current.live_checked_at)>Date.parse(archive.generated_at)))return archive;
-    const series={};
-    for(const zone of new Set([...Object.keys(archive.series||{}),...Object.keys(current.series||{})])){
-      const byTime=new Map();
-      for(const p of [...(archive.series?.[zone]||[]),...(current.series?.[zone]||[])]){
-        const t=Date.parse(p.at);
-        if(Number.isFinite(t)&&Number.isFinite(p.value))byTime.set(t,p);
+    const series = {}, licence = {}, checked = {};
+    for (const zone of ['fr','de','be','it_north']) {
+      const at = current.zone_checked?.[zone] || (!current.zone_checked && current.live_checked_at);
+      const preferCurrent = Date.parse(at) > Date.parse(archive.generated_at);
+      const [old, recent] = preferCurrent ? [archive,current] : [current,archive];
+      const byTime = new Map();
+      for (const source of [old,recent]) {
+        for (const p of source.series?.[zone] || []) {
+          const t = Date.parse(p.at);
+          if (Number.isFinite(t) && Number.isFinite(p.value) && Math.abs(p.value) <= 5000) byTime.set(t,p);
+        }
       }
-      series[zone]=[...byTime.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+      series[zone] = [...byTime.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+      licence[zone] = recent.licence?.[zone] || old.licence?.[zone];
+      if (preferCurrent) checked[zone] = at;
     }
-    return {...archive,series,licence:{...archive.licence,...current.licence},live_checked_at:current.live_checked_at};
+    return {...archive,series,licence,zone_checked:checked,live_checked_at:checked.fr};
   }
-  const api={summarize,parisDay,mergePriceArchive};
+  const api={summarize,parisDay,mergePriceArchive,unpackPrices,unpackRte};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else window.CockpitPowerMetrics=api;
 })();

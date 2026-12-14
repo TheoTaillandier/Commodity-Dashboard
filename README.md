@@ -1,73 +1,95 @@
 # Commodity Dashboard
 
-Un tableau de bord personnel pour suivre les matières premières et l’électricité en rapprochant les **prix de marché** des **fondamentaux physiques** : stocks, production, consommation, récoltes et échanges.
+**Commodity Cockpit** rapproche les publications physiques et les prix datés, puis permet de tester une hypothèse économique. L’interface en français fonctionne dans un seul fichier HTML, sans serveur applicatif ni dépendance JavaScript à installer pour la consultation.
 
-L’interface, intitulée **Commodity Cockpit**, est en français et organisée en trois pages : **Marchés**, **Physique** et **Power FR**.
+## Ouvrir la version autonome
 
-**[Télécharger le dashboard HTML](https://github.com/TheoTaillandier/Test2/raw/refs/heads/main/index.html)** — enregistrer `index.html`, puis l’ouvrir dans Chrome ou Edge. Aucun serveur ni installation n’est nécessaire pour le consulter. Les données embarquées restent lisibles sans Internet ; les widgets et les mises à jour en ligne nécessitent une connexion.
+**[Télécharger index2.html](https://github.com/TheoTaillandier/Commodity-Dashboard/raw/refs/heads/codex/physical-desk-2027/index2.html)** ou ouvrir [le fichier dans cette branche](index2.html) et choisir *Download raw file*. Ouvrir ensuite la copie téléchargée dans un navigateur. Les cinq onglets et les derniers relevés enregistrés fonctionnent hors connexion. Aucun script, graphique ou iframe tiers ne s’exécute. Le fichier historique `index.html` reste intact.
 
-## Pourquoi ce projet ?
+**Marchés** propose dix cartes, dix-neuf séries de prix et quatre écarts calculés. Sélectionner une carte ou utiliser les cinq catégories. Une date complète indique un spot ou un taux de change différé. Un mois seul indique une moyenne mensuelle. Les références de contrats s’ouvrent chez les bourses concernées. L’affichage en séance dépend de leurs droits et délais.
 
-J’ai voulu construire un outil de veille permettant de comprendre ce qui se passe derrière une variation de prix, plutôt que de consulter séparément des dizaines de sites et de rapports.
+**Importer une série Excel** permet de tracer une colonne de prix autorisés ou de calculer PEG bid moins TTF ask. Coller de 2 à 3 000 lignes par dates croissantes, séparées par des retours à la ligne, sans en-tête. Indiquer la source et le contrat, puis choisir *Tracer*. Pour le spread gaz, coller la date AAAA-MM-JJ puis le PEG bid et le TTF ask en €/MWh, sur la même période et au même instant. Pour les autres séries, utiliser date et prix. Cette vue conserve une seule série en mémoire. *Effacer* ou recharger la page supprime la saisie.
 
-La démarche consiste à :
+Pour reconstruire ce fichier depuis les sources, à la racine du dépôt, exécuter les commandes suivantes.
 
-- réunir dans une même interface l’énergie, les métaux, l’agriculture, le change et l’électricité française ;
-- comparer la situation actuelle aux années précédentes pour mieux lire la saisonnalité ;
-- rapprocher les cotations des données physiques : stocks de brut, stockage gazier, récoltes, bilans agricoles ou mix électrique ;
-- rendre chaque chiffre vérifiable grâce à sa source, son unité, sa période et sa date de publication ;
-- conserver un fichier HTML autonome, facile à télécharger et à ouvrir, y compris lorsque certains services externes sont bloqués.
+```bash
+python -m pip install -r requirements.txt
+python scripts/build_dashboard.py
+```
 
-Le projet a été enrichi progressivement à partir d’une première version fonctionnelle. Il sert à la veille et à l’apprentissage de l’analyse des marchés : il ne produit pas de prévisions automatiques et ne passe aucun ordre.
+La commande compile les données du dépôt sans contacter le collecteur. Le workflow de collecte proposé met à jour `index2.html` uniquement après intégration du code dans `main`.
 
-## Ce que contient le dashboard
+## Parcours en trois minutes
 
-### Marchés
+1. **Desk** — Choisir Brent − WTI. Lire les deux prix spot du même jour, la variation depuis la dernière paire, puis comparer 30, 90 et 365 jours. Le trait doré marque la moyenne antérieure. Les flèches du clavier déplacent le curseur. Le registre permet de filtrer par identifiant, source ou état.
+2. **Physique → Gaz** — Examiner le stockage France en saison, l’UE, les soutirages et le débit des terminaux. L’UE inclut la France. Une différence de remplissage en points ne donne aucun prix PEG.
+3. **Scénarios → PEG / TTF** — Remplacer les hypothèses par deux côtés de marché cohérents, ajouter le coût de chaque tronçon puis tester un surcoût de congestion. Réduire la capacité ferme à zéro et observer l’effet sur le volume et le résultat.
 
-- **Dix cartes de cotations indicatives** : Brent, WTI, gaz US, or et EURUSD, puis blé US, maïs US, café, cacao et aluminium.
-- **Graphiques par famille** : énergie, métaux, agriculture et FX, avec définition du produit et lien source. Le titre d’une carte ouvre le graphique correspondant.
-- **Références suivies** : TTF, JKM, cuivre et aluminium LME, blé et maïs US/France, café, cacao, EURUSD, EURGBP et EURJPY. Certaines références exactes restent accessibles par lien externe lorsque le widget public refuse leur intégration.
-- **Repères physiques et calendrier** : publications EIA, WASDE, Crop Progress et Céré’Obs, avec distinction entre date confirmée et date habituelle à confirmer.
-- **Historique publié** : graphiques natifs consultables à partir des données embarquées, même si les widgets ne chargent pas. L’export CSV porte sur les mesures physiques datées, pas sur les cotations des widgets.
-
-Les CFD indicatifs OANDA/Capital.com sont identifiés séparément des contrats officiels. Par exemple, un graphique aluminium CFD n’est pas présenté comme le benchmark aluminium LME.
-
-### Physique
-
-| Secteur | Contenu |
+| Vue | Usage et frontière de l’analyse |
 |---|---|
-| **Pétrole** | Brent spot comparé par année, Brent/WTI spot sur douze mois, écart Brent−WTI aux mêmes dates et stocks commerciaux de brut US hors réserve stratégique sur quatre années. |
-| **Gaz et GNL** | Stockage France/UE, comparaison annuelle, repère TTF mensuel, stockage US et indicateurs GNL. Stock liquide et send-out énergétique gardent leurs unités distinctes. |
-| **Grains US** | Bilans WASDE, état des cultures et avancement des récoltes Crop Progress, avec comparaisons disponibles. |
-| **Grains France** | Semis, récoltes et conditions du blé et du maïs issus de Céré’Obs ; campagnes et dates de mesure/publication explicites. |
-| **Café** | Production et stocks finaux prévus au Brésil et au Vietnam selon USDA FAS PS&D, par campagne. |
-| **Cacao** | Production mondiale, broyages et stocks estimés issus du communiqué public ICCO, pour la campagne réellement publiée. |
-| **Métaux** | Repères annuels de production USGS, facteurs physiques à surveiller et accès aux références LME. Les inventaires quotidiens LME ne sont pas connectés. |
+| Desk | Huit indicateurs interactifs, statistiques descriptives, couvertures, contexte physique et contrôle des sources. |
+| Marchés | Cours EIA, change BCE, moyennes Banque mondiale et agenda en heure de Paris. Graphiques SVG, historique de quatre spreads et import Excel local. |
+| Physique | Pétrole, gaz, GNL, agriculture et métaux. Quatre années civiles pour les séries disponibles, comparaisons de prix mensuels et données structurelles USGS. |
+| Power FR | RTE, prévisions de demande, day-ahead FR, DE-LU, BE et IT-North. Les enchères fixent des prix de livraison. |
+| Scénarios | Transport de gaz, arbitrage de destination GNL, coûts marginaux thermiques, import de métal, crack 3-2-1 et courbe mensuelle bid/ask. Exemples fictifs modifiables. |
 
-Chaque vue privilégie quelques faits chiffrés, puis donne accès aux graphiques, aux mesures détaillées et à leurs sources. Les comparaisons annuelles utilisent les observations réellement disponibles.
+**Courbe à terme.** Indiquer le produit, l’unité et l’heure de la coupe en UTC. Coller de 2 à 36 lignes Excel sans en-tête, avec un mois `AAAA-MM`, un bid et un ask séparés par des espaces, des tabulations ou des points-virgules. Les virgules décimales sont acceptées. Un mois absent, un ordre incohérent ou un bid supérieur à l’ask suspend le calcul. Les saisies restent en mémoire jusqu’au rechargement. L’export CSV porte sur les seules mesures publiées.
 
-### Power FR
+## Actualisation et repli
 
-- **Prix day-ahead France** : créneau actuellement livré, moyenne d’aujourd’hui et de demain lorsque la journée complète est disponible.
-- **Comparaison européenne** : France face à DE-LU, à la Belgique ou à l’Italie du Nord ; écart calculé sur les mêmes créneaux de livraison.
-- **Historique annuel** : comparaison depuis 2023, sur des moyennes quotidiennes cohérentes.
-- **Bilan électrique RTE** : production par filière en GW et en part du mix, consommation, nucléaire, éolien, solaire, gaz et échanges. Des échanges négatifs correspondent à un export net.
-- **Prévisions ENTSO-E** : demande day-ahead France et Allemagne/Luxembourg.
+Le HTML embarque un instantané. À l’ouverture il vérifie la présence d’une collecte plus récente dans le dépôt. Un blocage réseau laisse la copie datée visible. Le bouton **Actualiser** force une vérification des trois fichiers. Les vues Power et Marchés disposent aussi de commandes d’actualisation. Power FR interroge Energy-Charts et RTE à l’ouverture de la vue, puis au plus toutes les 30 et 15 minutes en consultation passive. Dans Marchés, une actualisation manuelle interroge aussi la BCE pour les trois cours de référence. Une réponse partielle conserve les valeurs locales. L’heure de la base commune et les contrôles par série peuvent différer.
 
-Les moyennes de prix sont pondérées par la durée des créneaux. Le calcul tient compte des journées de 23 ou 25 heures en heure de Paris et exclut les journées incomplètes. La profondeur de l’archive physique RTE est affichée : elle ne doit pas être confondue avec l’historique annuel des prix.
+Les statuts et horodatages du registre distinguent mesure, période de livraison, publication connue et tentative de contrôle. Une mesure conservée après échec porte la mention de repli. Une source peut avoir répondu et rester ancienne. Une case vide indique une information non publiée ou absente. L’accès aux valeurs en séance, aux références de bourse et à leur redistribution dépend des fournisseurs.
 
-**Le day-ahead est un prix fixé pour une livraison future ; ce n’est pas une cotation intraday.** Les indices EPEX ID1/ID3 ne sont pas connectés.
+## Architecture et contrôle
 
-## Sources des données
+| Zone | Rôle |
+|---|---|
+| `app/template.html`, `styles.css`, `desk.css` | Structure, mise en page, styles adaptatifs et impression à l’écran. |
+| `app/cockpit.js` | Navigation, synchronisation, marchés, physique et Power. |
+| `app/analytics.js`, `power_metrics.js` | Fonctions de calcul indépendantes du DOM, contrôles et restitution des archives. |
+| `app/desk.js`, `markets.js`, `scenarios.js` | Comparaisons, registre, graphiques et scénarios en mémoire. |
+| `scripts/update_data.py`, `physical_sources.py`, `eia.py`, `metals.py`, `markets.py` | Collecte, contrôles et gestion des dernières observations vérifiées. |
+| `data/` | Instantané, historique long, deux archives électriques et références datées EIA, BCE et Banque mondiale. Une référence ne doit jamais écraser une publication plus récente. |
+| `scripts/build_dashboard.py` | Compilation des sources, échappement du JSON et encodage sans perte des archives électriques. |
+| `scripts/audit.py` | Inventaire CSV par série, avec min, max, effectif, plus grand intervalle et lien source. |
 
-Les tableaux décrivent les sources exploitées par le code et leur usage. Leur disponibilité, leurs délais et leurs conditions peuvent évoluer. Le [registre des sources](docs/source-register.md) conserve les vérifications datées ; la [méthodologie](methodology.md) détaille les calculs.
+Python 3.12 et Node 22 conviennent pour la validation. Le navigateur sert aux seuls tests d’interface.
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/build_dashboard.py
+python -m scripts.audit > series-local.csv
+npm test
+npm install --ignore-scripts
+npx playwright install chromium
+npm run test:ui
+```
+
+`CHROMIUM_PATH` peut désigner un exécutable local compatible. Les contrôles de Marchés sont déterministes, réseau bloqué. Le test vérifie les valeurs, le passage entre les séries, les erreurs de saisie et l’absence de script externe. Les captures sont dans `ui-report/`.
+
+Le collecteur de `main` est programmé toutes les deux heures. Chaque publication conserve sa cadence propre. Le workflow compile une première fois sur la dernière copie puis teste les archives après collecte. Les traitements de fond peuvent être retardés ou bloqués. Les secrets GIE_API_KEY et ENTSOE_API_TOKEN restent dans le collecteur. L’option EEX_NGP_REDISTRIBUTION_ALLOWED est désactivée par défaut et ne confère aucun droit. Sans authentification, la collecte retire les séries correspondantes. Tester une collecte locale dans une copie séparée.
+
+## Références et limites
+
+- [Méthodes, unités et conventions de calcul](methodology.md)
+- [Registre des sources et accès](docs/source-register.md) et [inventaire daté des séries](docs/series.csv)
+- [Rapport de validation, performances et priorités](docs/review.md)
+- [Changelog](CHANGELOG.md) et [journal de maintenance](docs/agent-journal.md)
+
+Aucun ordre, compte de courtage ou signal automatique. Le dashboard ne connaît ni les droits de transport d’un utilisateur, ni ses tarifs, ni les cotations réellement négociables. Utiliser uniquement des données autorisées, y compris dans les scénarios locaux.
+
+<details>
+<summary>Sources par famille et liens utiles</summary>
 
 ### Cotations, énergie et gaz
 
 | Source | Données utilisées | Fréquence, nature et accès |
 |---|---|---|
-| [TradingView](https://www.tradingview.com/) — notamment OANDA et Capital.com | Cartes et graphiques de prix indicatifs ; FX et instruments sélectionnables. | Widgets externes. Cadence et délai propres au fournisseur et au symbole. Plusieurs instruments sont des CFD ; aucune API Capital.com directe n’est connectée. |
-| [EIA — prix spot](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm) et [Henry Hub](https://www.eia.gov/dnav/ng/NG_PRI_FUT_S1_D.htm) | Brent Europe, WTI Cushing, gaz Henry Hub. | Observations quotidiennes publiées avec décalage, en $/bbl ou $/MMBtu. Ce ne sont pas des cotations en séance. |
+| [Banque centrale européenne](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | EUR/USD, EUR/GBP et EUR/JPY. | Cours de référence par euro. Historique collecté et vérification manuelle via l’API officielle. |
+| [EIA · prix spot des produits](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm) | Essence regular et diesel ULSD, US Gulf Coast. | Prix spot différés en $/gal, combinés avec WTI Cushing pour le crack brut à dates communes. |
+| [The World Bank · Commodity Prices](https://www.worldbank.org/en/research/commodity-markets) | Prix de dix matières premières et TTF. | Moyennes mensuelles sur mois terminés. [Attribution et licences](docs/source-register.md). |
+| [EIA Brent](https://www.eia.gov/dnav/pet/hist_xls/RBRTEd.xls), [WTI](https://www.eia.gov/dnav/pet/hist_xls/RWTCd.xls) et [Henry Hub](https://www.eia.gov/dnav/ng/NG_PRI_FUT_S1_D.htm) | Brent Europe, WTI Cushing, gaz Henry Hub. | Observations quotidiennes publiées avec décalage, en $/bbl ou $/MMBtu. Ce ne sont pas des cotations en séance. |
 | [EIA — Weekly Petroleum Status Report](https://www.eia.gov/petroleum/supply/weekly/) | Stocks commerciaux de brut hors SPR, produits pétroliers et flux US. | Hebdomadaire. Stocks en volumes ; flux en volumes par jour. |
 | [EIA — Weekly Natural Gas Storage Report](https://ir.eia.gov/ngs/ngs.html) | Stockage gazier US, variation et écart à la moyenne cinq ans. | Hebdomadaire, en Bcf. |
 | [FRED](https://fred.stlouisfed.org/series/DCOILBRENTEU), repli [datasets/oil-prices](https://github.com/datasets/oil-prices) | Historique des séries Brent/WTI issues de l’EIA. | Quotidien publié. FRED est un diffuseur de ces séries ; le miroir est un repli technique identifié. Aucun prix inventé les jours sans observation. |
@@ -99,91 +121,5 @@ Les tableaux décrivent les sources exploitées par le code et leur usage. Leur 
 
 EEX, ICE, LME, EPEX et Trading Economics servent aussi de **liens de référence**. Un lien affiché ne signifie pas qu’un flux de données est intégré.
 
-## Ce qui a été essayé et les limites actuelles
 
-| Besoin | Travail réalisé et état actuel |
-|---|---|
-| **Références exactes dans les widgets gratuits** | Les symboles TTF ICE Endex, JKM NYMEX, cuivre/aluminium LME, blé/maïs CBOT et café/cacao ICE US ont été testés. Les widgets ont refusé leur intégration lors des contrôles datés du registre. Liens externes conservés ; alternatives CFD séparées et nommées. MATIF blé/maïs et plusieurs CFD ont effectivement chargé lors des contrôles. |
-| **Autre diffusion que TradingView** | Trading Economics et l’API REST/WebSocket Capital.com ont été étudiés. L’intégration Trading Economics nécessite un abonnement ; Capital.com exige un compte, une clé et une vérification des droits/couvertures. Aucun de ces flux directs n’est connecté, aucun abonnement nouveau n’a été activé. |
-| **TTF courant via EEX** | Les fichiers NGP publics ont été examinés. Leur téléchargement ne suffit pas à établir un droit de republication automatique. Collecte désactivée par défaut ; repère mensuel Banque mondiale/BCE distinct. |
-| **Inventaires LME** | Aucun flux automatique réutilisable vérifié n’est connecté. Les repères annuels USGS et les liens LME sont conservés avec leur définition. |
-| **Intraday électrique** | Les indices EPEX ID1/ID3 restent non connectés. Aucun prix day-ahead ou d’équilibrage n’est rebaptisé intraday. |
-| **Comparaison sur quatre années** | Historiques Brent/WTI, stocks de brut US, stockage France/UE, TTF mensuel et prix Power enrichis. La couverture dépend de chaque série ; les trous restent visibles et les périodes suivent les observations réellement reçues. |
-| **Fiabilité des publications physiques** | Pagination GIE, repli officiel WASDE, Crop Progress après jour férié, trois collecteurs agricoles publics, contrôles d’unités/campagnes et conservation des dernières observations valides en cas d’erreur de source. |
-
-Les prix indicatifs, les prix spot publiés, les futures, les moyennes mensuelles et les prix day-ahead répondent à des usages différents. Le dashboard les distingue ; leur présence côte à côte ne les rend pas interchangeables.
-
-## Mises à jour et fonctionnement hors connexion
-
-1. **Collecte GitHub Actions** : tâche programmée toutes les deux heures. Le lancement peut être retardé par GitHub ; chaque source conserve sa propre fréquence de publication.
-2. **Validation et archivage** : le collecteur normalise observations, dates et unités, puis met à jour les JSON. Les erreurs sont signalées et les dernières données valides sont conservées lorsqu’une source échoue.
-3. **Construction** : le compilateur intègre CSS, JavaScript et données datées dans `index.html`.
-4. **Ouverture** : le dashboard affiche l’instantané embarqué, puis tente de charger les JSON récents depuis GitHub. **Rafraîchir** relance cette lecture. Un accès bloqué laisse l’instantané daté consultable.
-5. **Lectures directes** : vérification des prix Energy-Charts toutes les 30 minutes lorsque la page est visible, et de RTE toutes les 15 minutes lorsque Power FR est affiché. Ce sont des cadences de vérification, pas une garantie de nouvelle observation.
-
-Date de collecte, date mesurée et date publiée peuvent différer. Une estimation annuelle ou mensuelle n’est pas jugée comme une mesure électrique au quart d’heure. Les widgets suivent leur fournisseur et ne sont pas disponibles hors connexion.
-
-## Architecture technique
-
-**HTML/CSS/JavaScript pour l’interface**, **Python pour la collecte et la compilation**, **GitHub Actions pour l’automatisation**. Les sources sont séparées pour la maintenance ; le résultat reste un fichier HTML unique.
-
-| Chemin | Rôle |
-|---|---|
-| `app/template.html` | Structure des trois pages. |
-| `app/styles.css` | Présentation et adaptation ordinateur/mobile. |
-| `app/cockpit.js` | Navigation, graphiques SVG, widgets, rafraîchissements et export CSV. |
-| `app/power_metrics.js` | Calculs Power partagés avec les tests : moyennes, couverture, fusion des zones. |
-| `scripts/update_data.py` | Collecte, validation et normalisation des sources. |
-| `scripts/physical_sources.py` | Collecteurs Céré’Obs, café PS&D et cacao ICCO. |
-| `scripts/build_dashboard.py` | Génération de `index.html` à partir des sources et données. |
-| `data/snapshot.json` | Mesures, publications, état des sources et historiques associés. |
-| `data/long_history.json` | Historique long conservé séparément. |
-| `data/power_fr.json` / `data/power_prices.json` | Archive physique RTE et séries de prix électriques. |
-| `tests/` | Tests des parseurs, calculs, compilation, interface et widgets. |
-| `.github/workflows/` | Collecte automatique et validation de l’interface. |
-| `index.html` | Fichier généré à télécharger ; ne pas l’éditer directement. |
-
-### Développer et vérifier
-
-La CI utilise Python 3.12 et Node.js 22. Pour reconstruire avec les données déjà présentes :
-
-```bash
-git clone https://github.com/TheoTaillandier/Test2.git commodity-dashboard
-cd commodity-dashboard
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-node tests/test_power_metrics.cjs
-node --check app/cockpit.js
-python scripts/build_dashboard.py
-```
-
-Modifier `app/` ou `scripts/`, puis reconstruire. `xlrd` est nécessaire au collecteur pour lire les XLS Céré’Obs ; aucune dépendance Python n’est nécessaire pour consulter le HTML.
-
-Pour les contrôles navigateur :
-
-```bash
-npm install --ignore-scripts
-npx playwright install chromium
-npm run test:ui
-node tests/check_live_widgets.cjs
-```
-
-Le contrôle de l’interface utilise les données embarquées et bloque les ressources externes. Il couvre les pages/sous-marchés à 1440, 390 et 320 px : navigation, graphiques, export et débordements. Le contrôle des widgets est séparé, nécessite Internet et dépend de leur disponibilité. Les [artefacts de validation de l’interface](https://github.com/TheoTaillandier/Test2/actions/workflows/validate-ui.yml) contiennent les captures et résultats.
-
-### Accès du collecteur
-
-La collecte complète (`python scripts/update_data.py`) s’exécute dans GitHub Actions avec les accès configurés. Une exécution locale complète exige les accès correspondants ; les tests et la reconstruction depuis les JSON existants n’en ont pas besoin.
-
-- `GIE_API_KEY` : secret Actions pour AGSI+/ALSI.
-- `ENTSOE_API_TOKEN` : secret Actions pour les prévisions ENTSO-E.
-- `EEX_NGP_REDISTRIBUTION_ALLOWED=true` : variable réservée à un droit de redistribution obtenu séparément. Elle ne confère aucun droit à elle seule et ne doit pas être activée sans celui-ci.
-
-**Aucune clé ne doit être placée dans le HTML, le JavaScript public ou un fichier commité.** Une collecte locale sans les accès GIE/ENTSO-E n’équivaut pas à la collecte configurée sur GitHub et peut retirer les séries qui en dépendent.
-
-## Documentation et attribution
-
-- [Méthodologie : sources, unités et calculs](methodology.md).
-- [Registre des sources : accès vérifiés et limites datées](docs/source-register.md).
-- [Journal de maintenance : décisions, livraisons et validations](docs/agent-journal.md).
-
-Code du dashboard et données de tiers sont des éléments distincts. Les données et widgets restent soumis aux conditions de leurs fournisseurs ; leur affichage ici ne donne pas un droit général de redistribution. Les attributions et liens vers les sources doivent être conservés.
+</details>
