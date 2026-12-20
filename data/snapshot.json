@@ -29,7 +29,7 @@
       "url": "https://ir.eia.gov/ngs/schedule.html"
     }
   ],
-  "generated_at": "2026-12-19T21:18:39+00:00",
+  "generated_at": "2026-12-20T00:58:11+00:00",
   "history": {
     "gas_eu": [
       {
@@ -20517,244 +20517,6 @@
     },
     "power_fr": [
       {
-        "at": "2026-12-18T21:15:00+00:00",
-        "bioenergies": 999,
-        "charbon": 516,
-        "ech_physiques": -11677,
-        "eolien": 13524,
-        "fioul": 45,
-        "gaz": 2967,
-        "hydraulique": 5172,
-        "load": 57214,
-        "nucleaire": 45989,
-        "pompage": -321,
-        "prevision_j": 57400,
-        "prevision_j1": 58400,
-        "solaire": 0,
-        "taux_co2": 33
-      },
-      {
-        "at": "2026-12-18T21:30:00+00:00",
-        "bioenergies": 998,
-        "charbon": 513,
-        "ech_physiques": -11674,
-        "eolien": 13709,
-        "fioul": 46,
-        "gaz": 2728,
-        "hydraulique": 5207,
-        "load": 57246,
-        "nucleaire": 46038,
-        "pompage": -318,
-        "prevision_j": 58100,
-        "prevision_j1": 59000,
-        "solaire": 0,
-        "taux_co2": 32
-      },
-      {
-        "at": "2026-12-18T21:45:00+00:00",
-        "bioenergies": 987,
-        "charbon": 514,
-        "ech_physiques": -10643,
-        "eolien": 13976,
-        "fioul": 46,
-        "gaz": 2354,
-        "hydraulique": 5173,
-        "load": 58107,
-        "nucleaire": 46020,
-        "pompage": -318,
-        "prevision_j": 58500,
-        "prevision_j1": 59350,
-        "solaire": 0,
-        "taux_co2": 29
-      },
-      {
-        "at": "2026-12-18T22:00:00+00:00",
-        "bioenergies": 995,
-        "charbon": 512,
-        "ech_physiques": -11169,
-        "eolien": 14064,
-        "fioul": 45,
-        "gaz": 2337,
-        "hydraulique": 5231,
-        "load": 57694,
-        "nucleaire": 46006,
-        "pompage": -319,
-        "prevision_j": 58900,
-        "prevision_j1": 59700,
-        "solaire": 0,
-        "taux_co2": 29
-      },
-      {
-        "at": "2026-12-18T22:15:00+00:00",
-        "bioenergies": 1000,
-        "charbon": 513,
-        "ech_physiques": -11277,
-        "eolien": 14444,
-        "fioul": 46,
-        "gaz": 2266,
-        "hydraulique": 5067,
-        "load": 57607,
-        "nucleaire": 46030,
-        "pompage": -477,
-        "prevision_j": 58450,
-        "prevision_j1": 59350,
-        "solaire": 0,
-        "taux_co2": 29
-      },
-      {
-        "at": "2026-12-18T22:30:00+00:00",
-        "bioenergies": 1000,
-        "charbon": 514,
-        "ech_physiques": -10754,
-        "eolien": 14657,
-        "fioul": 46,
-        "gaz": 1817,
-        "hydraulique": 4891,
-        "load": 57033,
-        "nucleaire": 46043,
-        "pompage": -1180,
-        "prevision_j": 58000,
-        "prevision_j1": 59000,
-        "solaire": 0,
-        "taux_co2": 26
-      },
-      {
-        "at": "2026-12-18T22:45:00+00:00",
-        "bioenergies": 990,
-        "charbon": 516,
-        "ech_physiques": -10247,
-        "eolien": 14975,
-        "fioul": 45,
-        "gaz": 1634,
-        "hydraulique": 4882,
-        "load": 57447,
-        "nucleaire": 46010,
-        "pompage": -1340,
-        "prevision_j": 57250,
-        "prevision_j1": 57750,
-        "solaire": 0,
-        "taux_co2": 25
-      },
-      {
-        "at": "2026-12-18T23:00:00+00:00",
-        "bioenergies": 986,
-        "charbon": 513,
-        "ech_physiques": -10941,
-        "eolien": 15309,
-        "fioul": 45,
-        "gaz": 1504,
-        "hydraulique": 5048,
-        "load": 57053,
-        "nucleaire": 45960,
-        "pompage": -1354,
-        "prevision_j": 56500,
-        "prevision_j1": 56500,
-        "solaire": 0,
-        "taux_co2": 24
-      },
-      {
-        "at": "2026-12-18T23:15:00+00:00",
-        "bioenergies": 1001,
-        "charbon": 514,
-        "ech_physiques": -10992,
-        "eolien": 15752,
-        "fioul": 46,
-        "gaz": 1420,
-        "hydraulique": 5616,
-        "load": 56861,
-        "nucleaire": 46000,
-        "pompage": -2507,
-        "prevision_j": 55950,
-        "prevision_j1": 55950,
-        "solaire": 0,
-        "taux_co2": 23
-      },
-      {
-        "at": "2026-12-18T23:30:00+00:00",
-        "bioenergies": 999,
-        "charbon": 503,
-        "ech_physiques": -12120,
-        "eolien": 16134,
-        "fioul": 45,
-        "gaz": 1330,
-        "hydraulique": 5897,
-        "load": 55982,
-        "nucleaire": 45871,
-        "pompage": -2714,
-        "prevision_j": 55400,
-        "prevision_j1": 55400,
-        "solaire": 0,
-        "taux_co2": 22
-      },
-      {
-        "at": "2026-12-18T23:45:00+00:00",
-        "bioenergies": 992,
-        "charbon": 406,
-        "ech_physiques": -12666,
-        "eolien": 16485,
-        "fioul": 45,
-        "gaz": 1333,
-        "hydraulique": 5483,
-        "load": 55089,
-        "nucleaire": 45755,
-        "pompage": -2715,
-        "prevision_j": 54500,
-        "prevision_j1": 54500,
-        "solaire": 0,
-        "taux_co2": 21
-      },
-      {
-        "at": "2026-12-19T00:00:00+00:00",
-        "bioenergies": 1000,
-        "charbon": 306,
-        "ech_physiques": -12810,
-        "eolien": 16784,
-        "fioul": 46,
-        "gaz": 1128,
-        "hydraulique": 5372,
-        "load": 54407,
-        "nucleaire": 45302,
-        "pompage": -2709,
-        "prevision_j": 53600,
-        "prevision_j1": 53600,
-        "solaire": 0,
-        "taux_co2": 19
-      },
-      {
-        "at": "2026-12-19T00:15:00+00:00",
-        "bioenergies": 1002,
-        "charbon": 287,
-        "ech_physiques": -12379,
-        "eolien": 17042,
-        "fioul": 46,
-        "gaz": 1164,
-        "hydraulique": 5180,
-        "load": 54689,
-        "nucleaire": 45077,
-        "pompage": -2710,
-        "prevision_j": 53900,
-        "prevision_j1": 53900,
-        "solaire": 0,
-        "taux_co2": 19
-      },
-      {
-        "at": "2026-12-19T00:30:00+00:00",
-        "bioenergies": 998,
-        "charbon": 286,
-        "ech_physiques": -12805,
-        "eolien": 17170,
-        "fioul": 45,
-        "gaz": 1159,
-        "hydraulique": 5160,
-        "load": 54201,
-        "nucleaire": 44948,
-        "pompage": -2728,
-        "prevision_j": 54200,
-        "prevision_j1": 54200,
-        "solaire": 0,
-        "taux_co2": 19
-      },
-      {
         "at": "2026-12-19T00:45:00+00:00",
         "bioenergies": 990,
         "charbon": 285,
@@ -22147,6 +21909,244 @@
         "prevision_j1": 53200,
         "solaire": 0,
         "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T21:15:00+00:00",
+        "bioenergies": 1022,
+        "charbon": 512,
+        "ech_physiques": -15454,
+        "eolien": 16240,
+        "fioul": 45,
+        "gaz": 1215,
+        "hydraulique": 5147,
+        "load": 54938,
+        "nucleaire": 48555,
+        "pompage": -2343,
+        "prevision_j": 54700,
+        "prevision_j1": 54050,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T21:30:00+00:00",
+        "bioenergies": 1015,
+        "charbon": 511,
+        "ech_physiques": -14817,
+        "eolien": 16112,
+        "fioul": 45,
+        "gaz": 1167,
+        "hydraulique": 5109,
+        "load": 55433,
+        "nucleaire": 48623,
+        "pompage": -2340,
+        "prevision_j": 55500,
+        "prevision_j1": 54900,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T21:45:00+00:00",
+        "bioenergies": 1020,
+        "charbon": 513,
+        "ech_physiques": -14364,
+        "eolien": 16278,
+        "fioul": 45,
+        "gaz": 1197,
+        "hydraulique": 5021,
+        "load": 56095,
+        "nucleaire": 48619,
+        "pompage": -2341,
+        "prevision_j": 55700,
+        "prevision_j1": 55150,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T22:00:00+00:00",
+        "bioenergies": 1022,
+        "charbon": 513,
+        "ech_physiques": -14253,
+        "eolien": 16228,
+        "fioul": 45,
+        "gaz": 1213,
+        "hydraulique": 4888,
+        "load": 55674,
+        "nucleaire": 48641,
+        "pompage": -2650,
+        "prevision_j": 55900,
+        "prevision_j1": 55400,
+        "solaire": 0,
+        "taux_co2": 22
+      },
+      {
+        "at": "2026-12-19T22:15:00+00:00",
+        "bioenergies": 1021,
+        "charbon": 512,
+        "ech_physiques": -14246,
+        "eolien": 16117,
+        "fioul": 44,
+        "gaz": 1187,
+        "hydraulique": 4946,
+        "load": 55719,
+        "nucleaire": 48640,
+        "pompage": -2655,
+        "prevision_j": 55800,
+        "prevision_j1": 55300,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T22:30:00+00:00",
+        "bioenergies": 1023,
+        "charbon": 512,
+        "ech_physiques": -14340,
+        "eolien": 16106,
+        "fioul": 45,
+        "gaz": 1157,
+        "hydraulique": 4953,
+        "load": 55387,
+        "nucleaire": 48572,
+        "pompage": -2651,
+        "prevision_j": 55700,
+        "prevision_j1": 55200,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T22:45:00+00:00",
+        "bioenergies": 1010,
+        "charbon": 512,
+        "ech_physiques": -14240,
+        "eolien": 16236,
+        "fioul": 45,
+        "gaz": 1154,
+        "hydraulique": 4923,
+        "load": 55645,
+        "nucleaire": 48631,
+        "pompage": -2657,
+        "prevision_j": 55200,
+        "prevision_j1": 54950,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T23:00:00+00:00",
+        "bioenergies": 1018,
+        "charbon": 512,
+        "ech_physiques": -14401,
+        "eolien": 16002,
+        "fioul": 44,
+        "gaz": 1155,
+        "hydraulique": 4969,
+        "load": 55098,
+        "nucleaire": 48500,
+        "pompage": -2660,
+        "prevision_j": 54700,
+        "prevision_j1": 54700,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T23:15:00+00:00",
+        "bioenergies": 1020,
+        "charbon": 512,
+        "ech_physiques": -13945,
+        "eolien": 15805,
+        "fioul": 46,
+        "gaz": 1167,
+        "hydraulique": 5158,
+        "load": 55221,
+        "nucleaire": 48109,
+        "pompage": -2685,
+        "prevision_j": 54150,
+        "prevision_j1": 54150,
+        "solaire": 0,
+        "taux_co2": 21
+      },
+      {
+        "at": "2026-12-19T23:30:00+00:00",
+        "bioenergies": 1021,
+        "charbon": 511,
+        "ech_physiques": -14382,
+        "eolien": 15735,
+        "fioul": 46,
+        "gaz": 1181,
+        "hydraulique": 5163,
+        "load": 54285,
+        "nucleaire": 47721,
+        "pompage": -2683,
+        "prevision_j": 53600,
+        "prevision_j1": 53600,
+        "solaire": 0,
+        "taux_co2": 22
+      },
+      {
+        "at": "2026-12-19T23:45:00+00:00",
+        "bioenergies": 1009,
+        "charbon": 511,
+        "ech_physiques": -14356,
+        "eolien": 15521,
+        "fioul": 45,
+        "gaz": 1123,
+        "hydraulique": 5237,
+        "load": 53360,
+        "nucleaire": 46990,
+        "pompage": -2684,
+        "prevision_j": 52750,
+        "prevision_j1": 52750,
+        "solaire": 0,
+        "taux_co2": 22
+      },
+      {
+        "at": "2026-12-20T00:00:00+00:00",
+        "bioenergies": 1009,
+        "charbon": 513,
+        "ech_physiques": -13629,
+        "eolien": 15550,
+        "fioul": 45,
+        "gaz": 1160,
+        "hydraulique": 5377,
+        "load": 53140,
+        "nucleaire": 46022,
+        "pompage": -2691,
+        "prevision_j": 51900,
+        "prevision_j1": 51900,
+        "solaire": 0,
+        "taux_co2": 22
+      },
+      {
+        "at": "2026-12-20T00:15:00+00:00",
+        "bioenergies": 1021,
+        "charbon": 513,
+        "ech_physiques": -14110,
+        "eolien": 15629,
+        "fioul": 44,
+        "gaz": 1177,
+        "hydraulique": 5906,
+        "load": 53175,
+        "nucleaire": 45709,
+        "pompage": -2695,
+        "prevision_j": 52300,
+        "prevision_j1": 52300,
+        "solaire": 0,
+        "taux_co2": 22
+      },
+      {
+        "at": "2026-12-20T00:30:00+00:00",
+        "bioenergies": 1023,
+        "charbon": 512,
+        "ech_physiques": -14822,
+        "eolien": 15761,
+        "fioul": 44,
+        "gaz": 1166,
+        "hydraulique": 5801,
+        "load": 52315,
+        "nucleaire": 45581,
+        "pompage": -2705,
+        "prevision_j": 52700,
+        "prevision_j1": 52700,
+        "solaire": 0,
+        "taux_co2": 22
       }
     ],
     "power_prices_daily": [
@@ -27941,6 +27941,10 @@
       {
         "date": "2026-12-19",
         "value": 58.32
+      },
+      {
+        "date": "2026-12-20",
+        "value": 93.49
       }
     ],
     "ttf_monthly": [
@@ -28447,7 +28451,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 15893.0
     },
     {
@@ -28460,7 +28464,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 1858.0
     },
     {
@@ -28473,7 +28477,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 3175.0
     },
     {
@@ -28486,7 +28490,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 4574.0
     },
     {
@@ -28499,7 +28503,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 300.0
     },
     {
@@ -28512,7 +28516,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "M bu",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 1740.0
     },
     {
@@ -28525,7 +28529,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "Mt",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 281.36
     },
     {
@@ -28538,7 +28542,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "Mt",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 282.94
     },
     {
@@ -28551,7 +28555,7 @@
       "sector": "agri",
       "source": "USDA WASDE",
       "unit": "Mt",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt",
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt",
       "value": 208.46
     },
     {
@@ -28607,75 +28611,75 @@
       "value": 3.29
     },
     {
-      "as_of": "2026-12-19",
-      "change": -1805,
+      "as_of": "2026-12-20",
+      "change": -1970,
       "comparison": "vs ~1 h",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_load",
       "label": "Demande France",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 54491
+      "value": 52315
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "export si négatif · import si positif",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_exchange",
       "label": "Solde des échanges physiques",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": -15652
+      "value": -14822
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_nucleaire",
       "label": "Nucléaire",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 48513
+      "value": 45581
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_gaz",
       "label": "Gaz électrique",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 1220
+      "value": 1166
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_eolien",
       "label": "Éolien",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 16321
+      "value": 15761
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_solaire",
       "label": "Solaire",
       "sector": "power",
@@ -28685,69 +28689,69 @@
       "value": 0
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_hydraulique",
       "label": "Hydraulique",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 5160
+      "value": 5801
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "production observée",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_bioenergies",
       "label": "Bioénergies",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 1018
+      "value": 1023
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "demande − éolien − solaire",
-      "detail": "Calcul indicatif, sans jugement sur le prix ni l'appel au gaz. Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Calcul indicatif, sans jugement sur le prix ni l'appel au gaz. Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_residual",
       "label": "Demande résiduelle indicative",
       "sector": "power",
       "source": "Calcul sur RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 38170
+      "value": 36554
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "production française",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_carbon",
       "label": "Intensité CO₂ estimée",
       "sector": "power",
       "source": "RTE éCO2mix",
       "unit": "g/kWh",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 21
+      "value": 22
     },
     {
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-20",
       "change": null,
       "comparison": "réalisé − prévision réactualisée le jour même",
-      "detail": "Observation 2026-12-19T21:00:00+00:00 UTC",
+      "detail": "Observation 2026-12-20T00:30:00+00:00 UTC",
       "id": "power_load_gap",
       "label": "Écart à prévision de demande J",
       "sector": "power",
       "source": "Calcul sur RTE éCO2mix",
       "unit": "MW",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/",
-      "value": 591
+      "value": -385
     },
     {
       "as_of": "2026-12-18",
@@ -29128,26 +29132,26 @@
   "sources": {
     "alsi": {
       "as_of": "2026-12-18",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://alsi.gie.eu/"
     },
     "alsi_fr": {
       "as_of": "2026-12-18",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://alsi.gie.eu/"
     },
     "brent": {
       "as_of": "2026-10-20",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
     },
     "cereobs": {
       "as_of": "2026-11-30",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "FranceAgriMer : reproduction avec mention de la source",
       "provenance": "Céré’Obs · tableaux nationaux publiés, attribution conservée",
       "published": "2026-12-07",
@@ -29156,7 +29160,7 @@
     },
     "cocoa": {
       "as_of": "2026-08-31",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "provenance": "ICCO · trois faits du communiqué public ; bulletin payant non téléchargé",
       "published": "2026-08-31",
       "status": "ok",
@@ -29164,7 +29168,7 @@
     },
     "coffee": {
       "as_of": "2026-12",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "USDA FAS · données publiques, attribution conservée",
       "provenance": "USDA FAS PS&D · fichier public café · données de campagne",
       "status": "ok",
@@ -29172,7 +29176,7 @@
     },
     "crop_progress": {
       "as_of": "2026-11-15",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "published": "2026-11-16",
       "status": "error",
@@ -29180,37 +29184,37 @@
     },
     "entsoe_de": {
       "as_of": "2026-12-20T17:00:00+00:00",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://transparency.entsoe.eu/"
     },
     "entsoe_fr": {
       "as_of": "2026-12-20T18:00:00+00:00",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://transparency.entsoe.eu/"
     },
     "gas": {
       "as_of": "2026-12-11",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://ir.eia.gov/ngs/ngs.html"
     },
     "gie": {
       "as_of": "2026-12-18",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://agsi.gie.eu/"
     },
     "gie_fr": {
       "as_of": "2026-12-18",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://agsi.gie.eu/"
     },
     "henry": {
       "as_of": "2026-12-15",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/dnav/ng/NG_PRI_FUT_S1_D.htm"
@@ -29222,7 +29226,7 @@
     },
     "news": {
       "as_of": "2026-12-18",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/rss/todayinenergy.xml"
@@ -29235,35 +29239,35 @@
     },
     "oil": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_flows": {
       "as_of": "2026-11-27",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_history": {
       "as_of": "2026-12-11",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "published": "2026-12-16",
       "status": "ok",
       "url": "https://www.eia.gov/petroleum/supply/weekly/"
     },
     "oil_price_history": {
       "as_of": "2026-12-15",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "provenance": "EIA · miroir datasets/oil-prices",
       "status": "ok",
       "url": "https://github.com/datasets/oil-prices"
     },
     "power_price_be": {
       "as_of": "2026-12-20T22:45:00+00:00",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -29271,7 +29275,7 @@
     },
     "power_price_de": {
       "as_of": "2026-12-20T22:45:00+00:00",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -29279,7 +29283,7 @@
     },
     "power_price_fr": {
       "as_of": "2026-12-20T22:45:00+00:00",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
@@ -29287,49 +29291,50 @@
     },
     "power_price_it_north": {
       "as_of": "2026-12-20T22:45:00+00:00",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Fraunhofer ISE Energy-Charts · day-ahead",
       "status": "ok",
       "url": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?c=IT"
     },
     "power_seasonal": {
-      "as_of": "2026-12-19",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "as_of": "2026-12-20",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
       "provenance": "Moyenne quotidienne pondérée par durée · Fraunhofer / SMARD",
       "status": "ok",
       "url": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?c=FR"
     },
     "rte_power": {
-      "as_of": "2026-12-19T21:00:00+00:00",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "as_of": "2026-12-20T00:30:00+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
       "url": "https://opendata.reseaux-energies.fr/explore/dataset/eco2mix-national-tr/"
     },
     "ttf_monthly": {
       "as_of": "2026-11",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "licence": "Banque mondiale · conditions des jeux de données ; attribution BCE pour le change",
+      "message": "Dernière donnée conservée ; source indisponible.",
       "provenance": "TTF · moyenne mensuelle Banque mondiale · conversion BCE EUR/MWh",
-      "status": "ok",
+      "status": "error",
       "url": "https://www.worldbank.org/en/research/commodity-markets"
     },
     "ttf_ngp": {
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Cours spot sous licence non connecté ; aucun cours de substitution.",
       "status": "needs_licence",
       "url": "https://www.eex.com/en/market-data/licensing-policies"
     },
     "wasde": {
       "as_of": "2026-12",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "status": "ok",
-      "url": "https://esmis.nal.usda.gov/sites/default/release-files/796182/wasde1226.txt"
+      "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.txt"
     },
     "wti": {
       "as_of": "2026-10-20",
-      "checked_at": "2026-12-19T21:18:39+00:00",
+      "checked_at": "2026-12-20T00:58:11+00:00",
       "message": "Dernière donnée conservée ; source indisponible.",
       "status": "error",
       "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm"
